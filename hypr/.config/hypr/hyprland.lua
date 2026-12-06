@@ -46,6 +46,7 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
   hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
+  hl.exec_cmd("swaybg -i ~/draqos-dotfiles/wallpapers/ciudad-pixel.jpg -m fill")
   hl.exec_cmd("hyprexpose --allow-mouse")
 end)
 

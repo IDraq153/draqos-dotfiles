@@ -1,13 +1,17 @@
 {
-  "layer": "top",
-  "position": "top",
-  "height": 30,
-  "modules-left": ["hyprland/workspaces"],
+  "layer": "top", "position": "top", "height": 34,
+  "margin-top": 8, "margin-left": 14, "margin-right": 14, "spacing": 6,
+  "modules-left": ["custom/logo", "hyprland/workspaces", "hyprland/window"],
   "modules-center": ["clock"],
-  "modules-right": ["pulseaudio", "network", "battery", "tray"],
+  "modules-right": ["cpu", "memory", "pulseaudio", "network", "battery", "tray"],
+  "custom/logo": { "format": "󰄛", "tooltip": false },
   "hyprland/workspaces": { "format": "{id}" },
-  "clock": { "format": "{:%H:%M  %a %d %b}" },
-  "pulseaudio": { "format": "VOL {volume}%", "format-muted": "VOL mute" },
-  "network": { "format-wifi": "WiFi {essid}", "format-disconnected": "sin red" },
-  "battery": { "format": "BAT {capacity}%" }
+  "hyprland/window": { "max-length": 40 },
+  "clock": { "format": " {:%H:%M   %a %d %b}" },
+  "cpu": { "format": " {usage}%", "interval": 5 },
+  "memory": { "format": " {percentage}%", "interval": 5 },
+  "pulseaudio": { "format": "{icon} {volume}%", "format-muted": " mute", "format-icons": ["", "", ""] },
+  "network": { "format-wifi": " {essid}", "format-disconnected": "󰖪 sin red" },
+  "battery": { "format": "{icon} {capacity}%", "format-charging": " {capacity}%", "format-icons": ["", "", "", "", ""], "states": { "warning": 25, "critical": 10 } },
+  "tray": { "spacing": 8 }
 }
