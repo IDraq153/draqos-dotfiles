@@ -32,3 +32,4 @@ button:hover { background: rgba(255,255,255,0.16); }
 button.suggested-action { background: rgba(230,126,128,0.85); color: #1E2124; }
 button.suggested-action:hover { background: #E67E80; }
 popover contents { background: rgba(30,33,36,0.95); border-radius: 12px; }
+.clock, #clock, .clock label { font-size: 72px; font-weight: bold; color: #E6E6E6; }

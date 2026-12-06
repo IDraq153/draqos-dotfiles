@@ -8,3 +8,11 @@ font_name = "JetBrainsMono Nerd Font 12"
 
 [appearance]
 greeting_msg = "Bienvenido a DraqOS"
+
+[widget.clock]
+format = "%H:%M"
+resolution = "500ms"
+timezone = "America/Lima"
+label_width = 300
+valign = "center"
+halign = "start"
