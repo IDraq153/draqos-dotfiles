@@ -1,4 +1,9 @@
 {
   "logo": { "source": "~/.config/fastfetch/logo.txt", "color": { "1": "white" } },
-  "display": { "color": "white" }
+  "display": { "color": "white" },
+  "modules": [
+    "title", "separator", "os", "host", "kernel", "uptime", "packages",
+    "shell", "display", "wm", "terminal", "cpu", "gpu", "memory", "swap",
+    "disk", "localip", "battery"
+  ]
 }
