@@ -60,6 +60,6 @@ GRUB_DISABLE_RECOVERY=true
 GRUB_DISABLE_OS_PROBER=true
 GRUB_DISABLE_BOOTNEXT=true
 
-GRUB_BACKGROUND="/boot/grub/draqos.jpg"
+GRUB_BACKGROUND="/boot/grub/draqos.png"
 GRUB_COLOR_NORMAL="light-gray/black"
 GRUB_COLOR_HIGHLIGHT="white/black"
