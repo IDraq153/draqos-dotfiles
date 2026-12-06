@@ -1,5 +1,5 @@
 # DraqOS: prompt de dos lineas y fastfetch al abrir kitty
-PS1='\n\[\e[38;2;219;188;127m\]\w\n\[\e[38;2;230;126;128m\]❯\[\e[0m\] '
+PS1='\n\[\e[38;2;230;126;128m\]\u\[\e[38;2;92;99;112m\]@\[\e[38;2;127;187;179m\]\h \[\e[38;2;219;188;127m\]\w\n\[\e[38;2;230;126;128m\]❯\[\e[0m\] '
 alias ls='ls --color=auto'
 alias ll='ls -lh --color=auto'
 [[ $TERM == xterm-kitty && $SHLVL -le 2 ]] && fastfetch
