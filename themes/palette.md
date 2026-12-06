@@ -1,6 +1,6 @@
 # Paleta DraqOS
 
-fondo      #0B0C10
-superficie #1F2833
-acento     #1F7A8C
-texto      #C5C6C7
+fondo      #24273A
+superficie #363A4F
+acento     #B7BDF8
+texto      #CAD3F5
