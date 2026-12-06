@@ -43,9 +43,11 @@ local menu        = "fuzzel"
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function ()
+  hl.exec_cmd("hyprlock")
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
   hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
+  hl.exec_cmd("hypridle")
   hl.exec_cmd("swaybg -i /home/draq/draqos-dotfiles/wallpapers/ciudad-pixel.jpg -m fill")
   hl.exec_cmd("hyprexpose --allow-mouse")
 end)
@@ -377,3 +379,4 @@ hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
