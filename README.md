@@ -15,7 +15,7 @@ Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpap
 
 1. Paquetes oficiales (mesa y vulkan-radeon son para la GPU AMD de esta laptop):
 
-        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd greetd-regreet cage stow git ttf-jetbrains-mono-nerd xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
+        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
 
 2. hyprexpose (AUR; revisar el PKGBUILD antes de compilar):
 
@@ -40,7 +40,7 @@ Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpap
 
 ## Arranque y bloqueo
 
-greetd inicia sesion solo con start-hyprland (initial_session) y hyprlock pide la contrasena. Si se cierra la sesion, vuelve ReGreet como login. Rescate: Ctrl + Alt + F2, iniciar sesion y sudo systemctl disable greetd.
+greetd abre start-hyprland al arrancar y al cerrar sesion, y hyprlock pide la contrasena. Rescate: Ctrl + Alt + F2, iniciar sesion y sudo systemctl disable greetd.
 
 ## Atajos propios (el resto esta en hyprland.lua)
 
