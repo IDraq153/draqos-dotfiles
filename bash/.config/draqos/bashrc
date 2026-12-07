@@ -3,3 +3,4 @@ PS1='\n\[\e[38;2;230;126;128m\]\u\[\e[38;2;92;99;112m\]@\[\e[38;2;127;187;179m\]
 alias ls='ls --color=auto'
 alias ll='ls -lh --color=auto'
 [[ $TERM == xterm-kitty && $SHLVL -le 2 ]] && fastfetch
+export PATH="$HOME/.local/bin:$PATH"
