@@ -14,7 +14,7 @@ return {
     config = function()
       vim.lsp.config("lua_ls", { settings = { Lua = { diagnostics = { globals = { "vim" } } } } })
       require("mason-lspconfig").setup({
-        ensure_installed = { "pyright", "ts_ls", "html", "cssls", "lua_ls", "bashls", "marksman" },
+        ensure_installed = { "pyright", "ts_ls", "html", "cssls", "lua_ls", "bashls", "marksman", "clangd" },
       })
       vim.api.nvim_create_autocmd("LspAttach", {
         callback = function(ev)

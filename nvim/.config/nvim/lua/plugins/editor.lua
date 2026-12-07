@@ -17,7 +17,7 @@ return {
     cmd = "ConformInfo",
     opts = {
       formatters_by_ft = {
-        python = { "ruff_format" }, lua = { "stylua" }, sh = { "shfmt" }, bash = { "shfmt" },
+        python = { "ruff_format" }, c = { "clang-format" }, cpp = { "clang-format" }, lua = { "stylua" }, sh = { "shfmt" }, bash = { "shfmt" },
         javascript = { "prettier" }, typescript = { "prettier" },
         javascriptreact = { "prettier" }, typescriptreact = { "prettier" },
         html = { "prettier" }, css = { "prettier" }, json = { "prettier" }, markdown = { "prettier" },

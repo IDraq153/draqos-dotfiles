@@ -72,3 +72,7 @@ Instalar: `stow nvim` y abrir `nvim`.
 | Espacio x | Cerrar pestaña |
 | F12 / F2 | Definición / renombrar |
 | Espacio ? | Ver atajos |
+| Ctrl + F | Buscar en el archivo |
+| F1 | Paleta de comandos |
+| Ctrl + Q | Salir |
+| Ctrl + X / Ctrl + V | Cortar / pegar |

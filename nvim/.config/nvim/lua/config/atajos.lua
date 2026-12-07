@@ -24,3 +24,11 @@ map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Salir del modo terminal" })
 for _, k in ipairs({ "h", "j", "k", "l" }) do
   map("n", "<C-" .. k .. ">", "<C-w>" .. k, { desc = "Ir a otro panel" })
 end
+
+-- Más atajos de VS Code
+vim.opt.keymodel = "startsel,stopsel" -- Shift + flechas selecciona
+map({ "n", "i" }, "<C-f>", "<cmd>Telescope current_buffer_fuzzy_find<cr>", { desc = "Buscar en el archivo" })
+map({ "n", "i" }, "<F1>", "<cmd>Telescope commands<cr>", { desc = "Paleta de comandos" })
+map({ "n", "i" }, "<C-q>", "<cmd>confirm qall<cr>", { desc = "Salir" })
+map("x", "<C-x>", '"+d', { desc = "Cortar" })
+map("i", "<C-v>", "<C-r><C-o>+", { desc = "Pegar" })
