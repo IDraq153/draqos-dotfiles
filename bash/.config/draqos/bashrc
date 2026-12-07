@@ -4,3 +4,10 @@ alias ls='ls --color=auto'
 alias ll='ls -lh --color=auto'
 [[ $TERM == xterm-kitty && $SHLVL -le 2 ]] && fastfetch
 export PATH="$HOME/.local/bin:$PATH"
+
+# Herramientas en contenedores (usan la carpeta actual)
+suri()  { podman run --rm --network none -v suri-rules:/var/lib/suricata -v "$PWD":/pcap docker.io/jasonish/suricata -r "/pcap/$1" -l /pcap -k none; }
+zeekr() { podman run --rm --network none -v "$PWD":/pcap -w /pcap docker.io/zeek/zeek zeek -C -r "$1"; }
+vol()   { podman run --rm -v "$PWD":/data -w /data -v vol-cache:/root/.cache volatility3 "$@"; }
+msf()   { podman run --rm -it --cap-add=NET_RAW docker.io/metasploitframework/metasploit-framework ./msfconsole "$@"; }
+zap()   { podman run --rm -it -p 127.0.0.1:8080:8080 -p 127.0.0.1:8090:8090 docker.io/zaproxy/zap-stable zap-webswing.sh; }
