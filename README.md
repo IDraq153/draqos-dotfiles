@@ -54,3 +54,21 @@ greetd inicia sesion solo con start-hyprland (initial_session) y hyprlock pide l
 ## Recargar sin reiniciar
 
 Hyprland recarga solo al guardar. Waybar: pkill -SIGUSR2 waybar. Mako: makoctl reload. Kitty: Ctrl + Shift + F5.
+
+## Neovim (paquete nvim)
+
+Requiere: neovim ripgrep fd tree-sitter-cli unzip nodejs npm python base-devel wl-clipboard.
+Instalar: `stow nvim` y abrir `nvim`.
+
+| Atajo | Acción |
+| :--- | :--- |
+| Ctrl + B | Explorador |
+| Ctrl + P | Buscar archivo |
+| Espacio f g | Buscar texto |
+| Ctrl + S | Guardar |
+| Ctrl + / | Comentar |
+| Ctrl + ñ, Espacio t | Terminal |
+| Shift + H / L | Cambiar de pestaña |
+| Espacio x | Cerrar pestaña |
+| F12 / F2 | Definición / renombrar |
+| Espacio ? | Ver atajos |
