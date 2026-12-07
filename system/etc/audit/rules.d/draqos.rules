@@ -1,0 +1,8 @@
+-w /etc/passwd -p wa -k draqos
+-w /etc/shadow -p wa -k draqos
+-w /etc/group -p wa -k draqos
+-w /etc/sudoers -p wa -k draqos
+-w /etc/sudoers.d/ -p wa -k draqos
+-w /etc/ssh/ -p wa -k draqos
+-w /etc/greetd/ -p wa -k draqos
+-w /etc/nftables.conf -p wa -k draqos

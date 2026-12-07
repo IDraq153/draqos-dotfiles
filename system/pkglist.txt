@@ -1,7 +1,9 @@
 alsa-utils
 amd-ucode
+arch-audit
 base
 base-devel
+bash-completion
 bind
 binwalk
 bluez
