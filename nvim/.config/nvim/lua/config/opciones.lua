@@ -19,3 +19,8 @@ o.confirm = true              -- pregunta antes de perder cambios
 -- herramientas instaladas por mason
 vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
 vim.diagnostic.config({ virtual_text = true })
+-- proveedores que no se usan (limpia checkhealth)
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_python3_provider = 0
