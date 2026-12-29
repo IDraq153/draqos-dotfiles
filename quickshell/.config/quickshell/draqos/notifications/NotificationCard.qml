@@ -32,7 +32,8 @@ Card {
         .replace(/<(?!\/?(b|i|u|a|br|p|strong|em)\b)/gi, "&lt;").replace(/\r?\n/g, "<br>")
 
     radius: Theme.radius
-    border.color: critical ? Theme.red : Theme.alpha(Theme.outline, 0.5)
+    border.width: critical ? 1 : 0      // solo las urgentes llevan borde
+    border.color: Theme.red
     implicitHeight: content.height + 24
 
     HoverHandler { id: hover }

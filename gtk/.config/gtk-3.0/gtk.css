@@ -1,0 +1,3 @@
+/* Colores del fondo para las apps GTK 3 (Thunar). Los escribe draqos-fondo; si no
+   existen, quedan los del tema de siempre. */
+@import url("../../.local/state/draqos/gtk.css");

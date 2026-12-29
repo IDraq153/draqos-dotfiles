@@ -12,9 +12,36 @@ Singleton {
     id: root
 
     property var generated: ({})
-    function pick(key, fallback) {
-        const c = root.generated[key];
+    // Al cambiar el fondo los colores pasan de unos a otros, a la par que la imagen
+    property var previous: ({})
+    property real blend: 1                  // 0: colores de antes, 1: los nuevos
+    readonly property var keys: ["background", "surface", "surfaceHigh", "outline", "text", "textStrong",
+        "textMuted", "primary", "onPrimary", "red", "yellow", "green", "blue", "pink"]
+    function valid(c, fallback) {
         return /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(c ?? "") ? c : fallback;
+    }
+    function pick(key, fallback) {
+        const to = Qt.color(valid(root.generated[key], fallback));
+        const t = root.blend;
+        if (t >= 1) return to;
+        const from = Qt.color(valid(root.previous[key], fallback));
+        return Qt.rgba(from.r + (to.r - from.r) * t, from.g + (to.g - from.g) * t,
+                       from.b + (to.b - from.b) * t, from.a + (to.a - from.a) * t);
+    }
+    property bool ready: false              // la primera carga no se anima
+    function apply(colors) {
+        const shown = {};
+        for (const key of keys) shown[key] = String(root[key]);
+        fade.stop();
+        previous = shown;
+        blend = ready ? 0 : 1;
+        generated = colors;
+        if (ready) fade.start();
+        ready = true;
+    }
+    readonly property NumberAnimation fade: NumberAnimation {
+        target: root; property: "blend"; from: 0; to: 1
+        duration: root.animSlow; easing.type: Easing.InOutQuad
     }
 
     // Fondos, del mas oscuro al mas claro
@@ -68,6 +95,7 @@ Singleton {
     // Duracion de las animaciones, en ms
     readonly property int animFast: 120
     readonly property int animNormal: 220
+    readonly property int animSlow: 600     // fondo y colores
 
     function reload() { file.reload(); }
 
@@ -79,11 +107,11 @@ Singleton {
         onFileChanged: reload()
         onLoaded: {
             try {
-                root.generated = JSON.parse(text()) ?? {};
+                root.apply(JSON.parse(text()) ?? {});
             } catch (e) {
                 console.warn("colors.json no es JSON valido, se mantienen los colores actuales:", e);
             }
         }
-        onLoadFailed: root.generated = {}
+        onLoadFailed: root.apply({})
     }
 }

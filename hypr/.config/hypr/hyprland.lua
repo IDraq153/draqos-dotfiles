@@ -30,7 +30,8 @@ hl.monitor({
 -- Set programs that you use
 local terminal    = "kitty"
 local fileManager = "thunar"
-local menu        = "fuzzel"
+-- fuzzel con los colores del fondo, si draqos-fondo ya los genero
+local menu        = '{ c="$HOME/.local/state/draqos/fuzzel.ini"; if [ -f "$c" ]; then fuzzel --config="$c"; else fuzzel; fi; }'
 
 
 -- Ventanas sueltas en un lienzo, o en mosaico (Super + G cambia). Ver lienzo.lua
@@ -107,7 +108,7 @@ hl.config({
         gaps_in  = 6,
         gaps_out = 14,
 
-        border_size = 2,
+        border_size = 0,        -- sin bordes; los colores de abajo solo se ven si se sube
 
         col = {
             active_border   = "rgba(" .. generatedColor("primary", "E67E80") .. "ff)",
@@ -124,18 +125,22 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 16,
+        rounding       = 8,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
         inactive_opacity = 0.92,
 
+        -- Sin bordes, la ventana activa se nota porque las demas se oscurecen un poco
+        dim_inactive = true,
+        dim_strength = 0.08,
+
         shadow = {
             enabled      = true,
-            range        = 18,
+            range        = 30,      -- sombra amplia y suave en vez de borde
             render_power = 3,
-            color        = 0x66000000,
+            color        = 0x59000000,
         },
 
         blur = {
@@ -165,18 +170,18 @@ hl.animation({ leaf = "global",        enabled = true,  speed = 10,   bezier = "
 hl.animation({ leaf = "border",        enabled = true,  speed = 5.39, bezier = "easeOutQuint" })
 hl.animation({ leaf = "windows",       enabled = true,  speed = 4.79, spring = "easy" })
 hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 4.1,  spring = "easy",         style = "popin 87%" })
-hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 1.49, bezier = "linear",       style = "popin 87%" })
-hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 1.73, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeOut",       enabled = true,  speed = 1.46, bezier = "almostLinear" })
+hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 3,   bezier = "easeOutQuint", style = "popin 87%" })
+hl.animation({ leaf = "fadeIn",        enabled = true,  speed = 2.5, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeOut",       enabled = true,  speed = 2.5, bezier = "almostLinear" })
 hl.animation({ leaf = "fade",          enabled = true,  speed = 3.03, bezier = "quick" })
 hl.animation({ leaf = "layers",        enabled = true,  speed = 3.81, bezier = "easeOutQuint" })
 hl.animation({ leaf = "layersIn",      enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut",     enabled = true,  speed = 1.5,  bezier = "linear",       style = "fade" })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 1.79, bezier = "almostLinear" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces",    enabled = true,  speed = 1.94, bezier = "almostLinear", style = "slide" })
-hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 1.21, bezier = "almostLinear", style = "slide" })
-hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 1.94, bezier = "almostLinear", style = "slide" })
+hl.animation({ leaf = "layersOut",     enabled = true,  speed = 2.5, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 2.2, bezier = "almostLinear" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 2.2, bezier = "almostLinear" })
+hl.animation({ leaf = "workspaces",    enabled = true,  speed = 4,   bezier = "easeOutQuint", style = "slide" })
+hl.animation({ leaf = "workspacesIn",  enabled = true,  speed = 4,   bezier = "easeOutQuint", style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true,  speed = 4,   bezier = "easeOutQuint", style = "slide" })
 hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/configuring/core/rules/workspace-rules/
@@ -385,6 +390,13 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- La seleccion de captura (slurp) desaparece al instante, para que no salga en la foto
+hl.layer_rule({
+    name    = "sin-animacion-en-la-captura",
+    match   = { namespace = "^selection$" },
+    no_anim = true,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

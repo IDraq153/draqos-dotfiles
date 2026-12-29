@@ -49,8 +49,6 @@ PanelWindow {
             height: root.dockHeight
             radius: Theme.radiusLarge
             color: Theme.alpha(Theme.background, DockApps.opacity)
-            border.width: 1
-            border.color: Theme.alpha(Theme.outline, 0.6)
             Behavior on y { enabled: DockApps.autoHide; NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
             Behavior on width { NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic } }
 

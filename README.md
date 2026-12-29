@@ -27,7 +27,8 @@ Los ajustes diarios (dock, clima, módulos de la barra) están en `quickshell/.c
 | Paquete | Qué configura |
 | :--- | :--- |
 | `hypr` | Hyprland (`hyprland.lua`: ventanas, atajos y arranque), bloqueo (`hyprlock.conf`) e inactividad (`hypridle.conf`: bloquea a los 10 minutos) |
-| `matugen` | Plantillas que convierten el fondo en colores para Quickshell, kitty y hyprlock |
+| `matugen` | Plantillas que convierten el fondo en colores para Quickshell, kitty, hyprlock, fuzzel y GTK |
+| `gtk` | Lleva esos colores a Thunar y demás apps GTK 3 (`stow --no-folding gtk`) |
 | `kitty` | Terminal translúcida |
 | `fastfetch` | Datos del sistema con el gato y la luna |
 | `bash` | Prompt de dos colores y fastfetch al abrir kitty |
@@ -62,7 +63,7 @@ Los colores generados, el fondo elegido y el historial del lanzador se guardan e
 3. Dotfiles:
 
         git clone git@github.com:IDraq153/draqos-dotfiles.git ~/draqos-dotfiles
-        cd ~/draqos-dotfiles && mkdir -p ~/.local/bin && stow hypr quickshell matugen waybar kitty fuzzel mako fastfetch bash
+        cd ~/draqos-dotfiles && mkdir -p ~/.local/bin && stow hypr quickshell matugen waybar kitty fuzzel mako fastfetch bash && stow --no-folding gtk
         echo '[ -f ~/.config/draqos/bashrc ] && . ~/.config/draqos/bashrc' >> ~/.bashrc
 
    Si en el destino ya existe un archivo real, Stow se detiene sin borrar nada: muévelo y repite.

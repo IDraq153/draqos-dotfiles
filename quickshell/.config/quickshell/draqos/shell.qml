@@ -18,6 +18,12 @@ import qs.controlcenter
 import qs.notifications
 
 ShellRoot {
+    // El fondo, con fundido al cambiarlo
+    Variants {
+        model: Quickshell.screens
+        Wallpaper {}
+    }
+
     // Una barra por pantalla
     Variants {
         model: Quickshell.screens
@@ -51,6 +57,12 @@ ShellRoot {
         function open(name: string): bool { return Panels.show(name); }
         function close(): void { Panels.close(); }
         function list(): string { return Panels.names.join("\n"); }
+    }
+
+    // qs -c draqos ipc call fondo mostrar /ruta/imagen (lo usa draqos-fondo)
+    IpcHandler {
+        target: "fondo"
+        function mostrar(path: string): void { Wallpapers.shown = path; }
     }
 
     // qs -c draqos ipc call theme reload
