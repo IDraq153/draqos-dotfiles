@@ -381,3 +381,5 @@ hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+-- Lanzador de Quickshell; si esta puesta Waybar, fuzzel
+hl.bind(mainMod .. " + space", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle launcher || " .. menu))

@@ -54,6 +54,28 @@ Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), cl
 | `bar/` | La isla y sus módulos |
 | `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
+| `launcher/` | El lanzador: `Launcher` (panel), `ResultRow`, `FileSearch` (fd), `LauncherData` (usos y listas), `search.js` (orden de resultados), `abrir.sh` y `emojis.json` |
+
+## Lanzador
+
+`Super + Espacio` o el botón de buscar de la barra. Con Waybar puesta, el mismo atajo abre fuzzel. `Super + R` sigue abriendo fuzzel siempre.
+
+| Categoría | Entrar escribiendo | Enter | Ctrl + Enter |
+| :--- | :--- | :--- | :--- |
+| Todo | | Abre la app, acción o archivo | |
+| Comandos | `>` | Lo ejecuta en kitty, que queda abierta | Lo ejecuta sin terminal |
+| Emojis | `:` | Lo copia al portapapeles | |
+| Archivos | `/` | Lo abre (texto y código, en nvim) | Abre su carpeta |
+
+`Tab` cambia de categoría y borrar con el texto vacío vuelve a Todo. No hace falta escribir tildes. Los archivos se buscan en la carpeta personal; los ocultos, solo si la palabra empieza con punto (`/.bashrc`).
+
+Lo que más se usa sube en la lista. Se guarda en `~/.local/state/draqos/lanzador.json` (borrarlo lo reinicia). Los comandos escritos no se guardan.
+
+Necesita `fd` para los archivos, `wl-clipboard` para copiar y `noto-fonts-emoji` para ver los emojis, los tres en los repositorios oficiales:
+
+    sudo pacman -S --needed fd wl-clipboard noto-fonts-emoji
+
+`emojis.json` sale de emojibase-data 18.0.0 (licencia MIT), con nombres en español y palabras de búsqueda en español e inglés.
 
 ## Agregar un panel
 
@@ -90,7 +112,7 @@ La barra ya tiene botones para estos paneles. Al registrarse el panel, el botón
 | Nombre | Botón | Mientras no existe |
 | :--- | :--- | :--- |
 | `controlcenter` | Centro de control y red | Atenuado; la red abre `nmtui` |
-| `launcher` | Buscador | Abre fuzzel |
+| `launcher` | Buscador | Ya existe: abre el lanzador |
 | `notifications` | Campana | Usa mako |
 | `sysinfo` | Aviso de actualizaciones | El aviso está oculto |
 
@@ -121,3 +143,5 @@ Se recarga al cambiar el archivo, o con `qs -c draqos ipc call theme reload`.
 Sin GPU, con Quickshell 0.3.2 sobre sway y con red, música, bandeja, batería, clima y audio simulados: barra, desplegables, menús, panel de sesión, colores desde `colors.json` y el cambio a Waybar y de vuelta. `hyprland.lua` pasa `Hyprland --verify-config` 0.57.2.
 
 Falta verlo en la laptop: cerrar un desplegable al pulsar fuera (usa una función propia de Hyprland), los espacios de trabajo reales, el wifi real, el brillo y varias pantallas.
+
+Lanzador: probado del mismo modo, con teclado simulado y apps falsas: búsqueda en las cuatro categorías, abrir, copiar un emoji y rutas con espacios y símbolos. Falta en la laptop: el atajo real, abrir programas de verdad, la captura de una zona y la velocidad con tu carpeta personal.
