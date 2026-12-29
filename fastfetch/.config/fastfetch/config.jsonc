@@ -1,5 +1,7 @@
 {
-  "logo": { "source": "~/.config/fastfetch/logo.txt", "color": { "1": "white" } },
+  // Imagen para kitty. Para volver al logo de texto, cambia la linea "logo" por:
+  // "logo": { "source": "~/.config/fastfetch/logo.txt", "color": { "1": "white" } },
+  "logo": { "type": "kitty-direct", "source": "~/.config/fastfetch/logo.png", "width": 40, "height": 19, "padding": { "right": 4 } },
   "display": { "color": "white" },
   "modules": [
     "title", "separator", "os", "host", "kernel", "uptime", "packages",
