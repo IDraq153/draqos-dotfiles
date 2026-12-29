@@ -416,7 +416,9 @@ if not lienzo.active then
     hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
     hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 end
-hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+if not lienzo.active then
+    hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+end
 if not lienzo.active then
     hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 end

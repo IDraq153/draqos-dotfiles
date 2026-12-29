@@ -83,7 +83,7 @@ LazyLoader {
                         text: modelData.title || DockApps.title(root.app)
                         reserved: 28
                         active: modelData.activated
-                        onClicked: { modelData.activate(); Panels.close(); }
+                        onClicked: { DockApps.focus(modelData); Panels.close(); }
                         onMiddleClicked: modelData.close()
                         IconButton {
                             anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter }

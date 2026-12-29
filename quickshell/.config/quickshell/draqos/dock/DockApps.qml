@@ -7,6 +7,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 
@@ -83,9 +84,14 @@ Singleton {
         const list = windows[key] ?? [];
         if (list.length === 0) { launch(key); return; }
         const current = list.findIndex(t => t.activated);
-        if (current >= 0) list[(current + 1) % list.length].activate();
-        else (list.includes(recent[key]) ? recent[key] : list[0]).activate();
+        focus(current >= 0 ? list[(current + 1) % list.length] : list.includes(recent[key]) ? recent[key] : list[0]);
     }
+    // En el lienzo, la elegida ademas se maximiza (hypr/.config/hypr/lienzo.lua)
+    function focus(toplevel) {
+        toplevel.activate();
+        pick.restart();
+    }
+    Timer { id: pick; interval: 40; onTriggered: if (Hyprland.usingLua) Hyprland.dispatch("function() require(\"lienzo\").pick() end") }
     function closeAll(key) { for (const t of (windows[key] ?? []).slice()) t.close(); }
 
     function isPinned(key) { return pinned.includes(key); }

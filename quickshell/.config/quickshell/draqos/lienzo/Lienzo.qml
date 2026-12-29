@@ -38,8 +38,8 @@ Scope {
             id: window
             Component.onCompleted: {
                 screen = Panels.focusedScreen;
-                Hyprland.refreshToplevels();
-                ready.start();
+                root.lua("restore()");
+                asked.start();
             }
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
@@ -53,6 +53,7 @@ Scope {
             readonly property int originY: monitor?.y ?? 0
 
             // Hyprland tarda un momento en contestar donde esta cada ventana
+            Timer { id: asked; interval: 25; onTriggered: { Hyprland.refreshToplevels(); ready.start(); } }
             Timer { id: ready; interval: 60; onTriggered: { map.load(); map.fit(); root.lua("peek()"); } }
 
             // Tapa las ventanas de verdad, que siguen debajo
@@ -83,6 +84,7 @@ Scope {
                 property bool leaving: false
                 property var items: []           // { address, title, toplevel, x, y, w, h }
                 property string selected: ""
+                property string opening: ""     // la elegida, que crece hasta quedar maximizada
 
                 // Vista: el punto del lienzo que cae en el centro, y la escala
                 property real camX: width / 2
@@ -139,14 +141,18 @@ Scope {
                     camX = x; camY = y; zoom = 1;
                     leave.start();
                 }
+                // Un momento despues, con la miniatura ya copiada en "frozen": al cambiar
+                // de tamano la ventana, su captura se corta y queda en blanco
+                Timer { id: going; interval: 40; onTriggered: root.lua("go(\"" + root.chosen + "\")") }
                 Timer { id: leave; interval: map.duration; onTriggered: { Panels.close(); if (root.chosen !== "") focusChosen.start(); } }
 
                 function go(address) {
                     const i = items.find(i => i.address === address);
                     if (!i || leaving) return;
-                    root.lua("go(\"" + address + "\")");
                     root.chosen = address;
+                    opening = address;
                     land(i.x + i.w / 2 + width / 2 - middleX, i.y + i.h / 2 + height / 2 - middleY);
+                    going.start();
                 }
                 function goTo(x, y) {
                     if (leaving) return;
@@ -249,21 +255,36 @@ Scope {
                         property real mapX: modelData.x
                         property real mapY: modelData.y
                         readonly property bool selected: map.selected === modelData.address
-                        x: (mapX - map.camX) * map.zoom + map.width / 2
-                        y: (mapY - map.camY) * map.zoom + map.height / 2
-                        width: modelData.w * map.zoom
-                        height: modelData.h * map.zoom
-                        z: mouse.drag.active || mouse.moved ? 1 : 0
+                        // 0 en su sitio, 1 maximizada entre la barra y el dock
+                        property real grown: map.opening === modelData.address ? 1 : 0
+                        Behavior on grown { NumberAnimation { duration: map.duration; easing.type: Easing.OutCubic } }
+                        function mix(from, to) { return from + (to - from) * grown; }
+                        x: mix((mapX - map.camX) * map.zoom + map.width / 2, map.reserved[0])
+                        y: mix((mapY - map.camY) * map.zoom + map.height / 2, map.reserved[1])
+                        width: mix(modelData.w * map.zoom, map.width - map.reserved[0] - map.reserved[2])
+                        height: mix(modelData.h * map.zoom, map.height - map.reserved[1] - map.reserved[3])
+                        z: grown > 0 ? 2 : mouse.drag.active || mouse.moved ? 1 : 0
+
+                        readonly property bool chosen: map.opening === modelData.address
+                        onChosenChanged: if (chosen) frozen.scheduleUpdate()
 
                         ClippingRectangle {
                             anchors.fill: parent
                             radius: Theme.radius * Math.max(0.5, map.zoom)
-                            color: Theme.alpha(Theme.surface, preview.hasContent ? 0 : 0.9)
+                            color: Theme.alpha(Theme.surface, preview.hasContent || thumb.chosen ? 0 : 0.9)
                             ScreencopyView {
                                 id: preview
                                 anchors.fill: parent
                                 captureSource: thumb.modelData.toplevel
                                 live: true
+                                opacity: thumb.chosen ? 0 : 1
+                            }
+                            ShaderEffectSource {
+                                id: frozen
+                                anchors.fill: parent
+                                sourceItem: preview
+                                live: false
+                                visible: thumb.chosen
                             }
                         }
                         Rectangle {

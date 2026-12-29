@@ -126,6 +126,15 @@ local function endPeek()
     stillRule:set_enabled(false)
 end
 
+-- Devuelve la ventana maximizada a su tamano y su sitio en el lienzo
+local function restore(workspace, except)
+    if not workspace or not workspace.has_fullscreen then return end
+    local window = workspace.fullscreen_window
+    if window and window ~= except and window.fullscreen == 1 then
+        run(hl.dsp.window.fullscreen({ mode = "maximized", action = "unset", window = window }))
+    end
+end
+
 local function endPan()
     endPeek()
     if not pan then return end
@@ -150,6 +159,7 @@ local function newPan()
     endPan()
     local monitor = hl.get_monitor_at_cursor() or hl.get_active_monitor()
     local workspace = visibleWorkspace(monitor)
+    restore(workspace)
     if not workspace or workspace.has_fullscreen then return false end
     pan = { windows = canvasWindows(workspace), restX = 0, restY = 0, vx = 0, vy = 0 }
     return true
@@ -204,6 +214,17 @@ local function center(window)
     local view, box = viewOf(monitor), boxOf(window)
     shift(canvasWindows(window.workspace),
         round(view.x + (view.w - box.w) / 2 - box.x), round(view.y + (view.h - box.h) / 2 - box.y))
+end
+
+-- Elegir una ventana (dock, Alt + Tab, vista alejada): la vista va a ella y se
+-- maximiza. La que estuviera maximizada vuelve a su sitio.
+local function open(window)
+    if not window or not window.workspace then return end
+    endPan()
+    restore(window.workspace, window)
+    if not window.floating or window.pinned or (window.fullscreen or 0) ~= 0 then return end
+    center(window)
+    run(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = window }))
 end
 
 -- Hueco libre cerca de la vista y tambien del centro del grupo, para que crezca
@@ -291,6 +312,8 @@ local function onOpen(window)
     if pan then pan.stale = true end
     local monitor = window.monitor
     if not monitor or window.pinned or (window.fullscreen or 0) ~= 0 then return end
+    -- Un dialogo queda encima de la maximizada; una ventana nueva la devuelve a su sitio
+    if not window.floating then restore(window.workspace) end
     local others = {}
     for _, w in ipairs(canvasWindows(window.workspace)) do
         if w ~= window then others[#others + 1] = w end
@@ -322,7 +345,7 @@ local function onActive(window, reason)
     -- Tras el aviso, para no mover ventanas a mitad del cambio de foco
     hl.timer(function()
         local monitor = window.monitor
-        if monitor and not pan and visiblePart(boxOf(window), viewOf(monitor)) <= 0.7 then center(window) end
+        if monitor and not pan and not window.workspace.has_fullscreen and visiblePart(boxOf(window), viewOf(monitor)) <= 0.7 then center(window) end
     end, { timeout = 5, type = "oneshot" })
 end
 
@@ -348,7 +371,7 @@ end
 -- Ventana mas cercana en una direccion
 local function neighbor(dirX, dirY)
     local from = hl.get_active_window()
-    if not from then return nil end
+    if not from or not from.workspace then return nil end
     local a, best, bestCost = boxOf(from), nil, nil
     for _, w in ipairs(canvasWindows(from.workspace)) do
         if w ~= from then
@@ -365,9 +388,27 @@ local function neighbor(dirX, dirY)
     return best
 end
 
+-- Con una maximizada, la siguiente tambien se maximiza
 function M.focus(dirX, dirY)
+    local from = hl.get_active_window()
+    local full = from and from.fullscreen == 1
+    if full then restore(from.workspace) end
     local to = neighbor(dirX, dirY)
     if to then run(hl.dsp.focus({ window = to })) end
+    if full then open(to or from) end
+end
+
+function M.cycle()
+    local from = hl.get_active_window()
+    if from then restore(from.workspace) end
+    run(hl.dsp.window.cycle_next())
+    M.pick()
+end
+
+-- Maximiza la enfocada; la usa el dock tras darle el foco. Espera a que llegue
+function M.pick()
+    if not M.active then return end
+    hl.timer(function() open(hl.get_active_window()) end, { timeout = 20, type = "oneshot" })
 end
 
 function M.nudge(dirX, dirY)
@@ -427,8 +468,16 @@ end
 
 function M.go(address)
     local window = hl.get_window("address:" .. address)
-    if window then center(window) end
+    if not window or not window.monitor then return end
+    open(window)
+    -- Si el mouse quedara sobre otra, al cerrarse la vista alejada tomaria el foco
+    -- y se pondria encima de la maximizada
+    local view = viewOf(window.monitor)
+    run(hl.dsp.cursor.move({ x = round(view.x + view.w / 2), y = round(view.y + view.h / 2) }))
 end
+
+-- Al abrir la vista alejada
+function M.restore() restore(visibleWorkspace(hl.get_active_monitor())) end
 
 function M.focusOn(address)
     local window = hl.get_window("address:" .. address)
@@ -449,6 +498,7 @@ function M.toggle()
     if not file then return end
     file:write(M.active and "mosaico\n" or "lienzo\n")
     file:close()
+    for _, workspace in ipairs(hl.get_workspaces() or {}) do restore(workspace) end
     run(hl.dsp.reload_config())
 end
 
@@ -554,6 +604,7 @@ function M.setup(mainMod)
         hl.bind(mainMod .. " + " .. key, function() M.focus(d[1], d[2]) end)
         hl.bind(mainMod .. " + SHIFT + " .. key, function() M.nudge(d[1], d[2]) end, { repeating = true })
     end
+    hl.bind("ALT + Tab", M.cycle)
     hl.bind(mainMod .. " + V", hl.dsp.window.pin())     -- fija a la pantalla: no se mueve con la vista
     hl.bind(mainMod .. " + Z", M.tidy)
 end
