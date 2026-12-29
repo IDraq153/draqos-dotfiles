@@ -15,7 +15,8 @@ Item {
 
     Rectangle {
         id: track
-        anchors.fill: parent
+        width: parent.width - 48
+        height: parent.height
         radius: height / 2
         color: Theme.surfaceHigh
 
@@ -26,16 +27,15 @@ Item {
             radius: height / 2
             color: root.fill
         }
-        Label {
-            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-            text: Math.round(root.value * 100) + "%"
-            font.pixelSize: Theme.fontSmall
-            color: root.value > 0.85 ? Theme.onPrimary : Theme.text
-        }
+    }
+    Label {
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        text: Math.round(root.value * 100) + "%"
+        font.pixelSize: Theme.fontSmall
     }
 
     MouseArea {
-        anchors.fill: parent
+        anchors.fill: track
         cursorShape: Qt.PointingHandCursor
         function update(x) {
             const h = track.height;

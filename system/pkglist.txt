@@ -52,6 +52,7 @@ pipewire-alsa
 pipewire-pulse
 pkgconf
 podman
+quickshell
 radare2
 ripgrep
 rtkit
@@ -64,6 +65,7 @@ thunar
 traceroute
 tree-sitter-cli
 ttf-dejavu
+ttf-iosevka-nerd
 ttf-jetbrains-mono-nerd
 unzip
 vulkan-radeon

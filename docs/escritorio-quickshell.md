@@ -7,6 +7,7 @@ Barra y paneles propios al estilo de Monolith, sobre Hyprland. Vive en el paquet
 Necesita `quickshell` y, para la letra nueva, `ttf-iosevka-nerd` (sin ella usa JetBrains Mono). Los dos están en los repositorios oficiales.
 
     sudo pacman -S --needed quickshell ttf-iosevka-nerd
+    mkdir -p ~/.local/bin
     cd ~/draqos-dotfiles && stow quickshell
     ~/.local/bin/draqos-barra quickshell      # en una terminal del escritorio, no por SSH
 
@@ -68,6 +69,8 @@ También es inmediato y se recuerda. Si Quickshell falta o su configuración tie
 
 `Panel` ya pone el fondo oscurecido, la tarjeta, la animación, Escape y cerrar al pulsar fuera. El contenido solo existe mientras está abierto, así que lo que deba durar va en un servicio.
 
+`Popout` es el desplegable de los botones de la barra: alto máximo 560 (`maxHeight`). No cambies el tamaño de una ventana recién abierta; usa una fija y `mask`, como hace `Popout`.
+
 Una ventana que siempre se ve, como el dock, no usa `Panel`: es un `PanelWindow` dentro de un `Variants`, igual que `bar/Bar.qml`.
 
 ### Nombres reservados
@@ -102,3 +105,9 @@ Se recarga al cambiar el archivo, o con `qs -c draqos ipc call theme reload`.
 ## Si algo falla
 
 `qs -c draqos log` muestra los mensajes. Para ver los errores en vivo: `qs -c draqos kill` y luego `qs -c draqos` en kitty.
+
+## Qué está comprobado
+
+Sin GPU, con Quickshell 0.3.2 sobre sway y con red, música, bandeja, batería, clima y audio simulados: barra, desplegables, menús, panel de sesión, colores desde `colors.json` y el cambio a Waybar y de vuelta. `hyprland.lua` pasa `Hyprland --verify-config` 0.57.2.
+
+Falta verlo en la laptop: cerrar un desplegable al pulsar fuera (usa una función propia de Hyprland), los espacios de trabajo reales, el wifi real, el brillo y varias pantallas.
