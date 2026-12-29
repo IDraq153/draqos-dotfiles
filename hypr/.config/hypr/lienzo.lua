@@ -300,21 +300,30 @@ end
 
 -- Foco pedido desde el dock, el lanzador, Alt + Tab...: si la ventana casi no se
 -- ve, la vista va hacia ella. El foco por pasar el mouse no mueve nada.
-local REASON = { hover = 1, click = 16, closed = 8192 | 16384 | 32768, new = 65536 }
+local REASON = { hover = 1, click = 16, new = 65536 }
 local function onActive(window, reason)
     if not window or pan then return end
     if reason & (REASON.hover | REASON.click | REASON.new) ~= 0 then return end
-    local monitor = window.monitor
-    if not monitor or not window.floating then return end
-    local view = viewOf(monitor)
-    if visiblePart(boxOf(window), view) > 0.7 then return end
-    -- Al cerrar una ventana solo se va a otra si no quedo ninguna a la vista
-    if reason & REASON.closed ~= 0 then
+    -- Tras el aviso, para no mover ventanas a mitad del cambio de foco
+    hl.timer(function()
+        local monitor = window.monitor
+        if monitor and not pan and visiblePart(boxOf(window), viewOf(monitor)) <= 0.7 then center(window) end
+    end, { timeout = 5, type = "oneshot" })
+end
+
+-- Al cerrar la ultima ventana a la vista, va a la que se usaba antes. Se espera
+-- un momento a que Hyprland la quite de la lista y elija la siguiente
+local function onClose()
+    if pan then pan.stale = true end
+    hl.timer(function()
+        local window = hl.get_active_window()
+        if pan or not window or not window.monitor then return end
+        local view = viewOf(window.monitor)
         for _, w in ipairs(canvasWindows(window.workspace)) do
             if visiblePart(boxOf(w), view) > 0.3 then return end
         end
-    end
-    center(window)
+        center(window)
+    end, { timeout = 80, type = "oneshot" })
 end
 
 ---------------------
@@ -382,8 +391,12 @@ end
 
 function M.go(address)
     local window = hl.get_window("address:" .. address)
+    if window then center(window) end
+end
+
+function M.focusOn(address)
+    local window = hl.get_window("address:" .. address)
     if not window then return end
-    center(window)
     run(hl.dsp.focus({ window = window }))
     run(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
 end
@@ -452,7 +465,7 @@ function M.setup(mainMod)
 
     hl.on("window.open", onOpen)
     hl.on("window.active", onActive)
-    hl.on("window.close", function() if pan then pan.stale = true end end)
+    hl.on("window.close", onClose)
     hl.on("workspace.active", endPan)
 
     -- Arrastrar el fondo. El clic siempre llega tambien a lo que haya debajo

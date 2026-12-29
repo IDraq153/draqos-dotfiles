@@ -26,6 +26,11 @@ Scope {
 
     function lua(call) { Hyprland.dispatch("function() require(\"lienzo\")." + call + " end"); }
 
+    // Mientras la vista alejada tiene el teclado, Hyprland no da el foco a otra
+    // ventana: se pide al cerrarse
+    property string chosen: ""
+    Timer { id: focusChosen; interval: 60; onTriggered: { root.lua("focusOn(\"" + root.chosen + "\")"); root.chosen = ""; } }
+
     LazyLoader {
         active: Panels.current === root.name
 
@@ -134,12 +139,13 @@ Scope {
                     camX = x; camY = y; zoom = 1;
                     leave.start();
                 }
-                Timer { id: leave; interval: map.duration; onTriggered: Panels.close() }
+                Timer { id: leave; interval: map.duration; onTriggered: { Panels.close(); if (root.chosen !== "") focusChosen.start(); } }
 
                 function go(address) {
                     const i = items.find(i => i.address === address);
                     if (!i || leaving) return;
                     root.lua("go(\"" + address + "\")");
+                    root.chosen = address;
                     land(i.x + i.w / 2 + width / 2 - middleX, i.y + i.h / 2 + height / 2 - middleY);
                 }
                 function goTo(x, y) {
