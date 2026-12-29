@@ -18,6 +18,7 @@ Singleton {
         batteryCharging: 0xf0084, batteryAlert: 0xf0083,
         cpu: 0xf0ee0, memory: 0xf035b, temperature: 0xf050f, disk: 0xf02ca, brightness: 0xf00df,
         music: 0xf0387, play: 0xf040a, pause: 0xf03e4, next: 0xf04ad, previous: 0xf04ae,
+        console: 0xf018d, emoji: 0xf01f5, file: 0xf0224, folder: 0xf024b, camera: 0xf0100, image: 0xf02e9,
         updates: 0xf03d5, apps: 0xf003b, computer: 0xf0aab,
         right: 0xf0142, left: 0xf0141, check: 0xf012c, close: 0xf0156,
         sunny: 0xf0599, clearNight: 0xf0594, partlyCloudy: 0xf0595, partlyCloudyNight: 0xf0f31,

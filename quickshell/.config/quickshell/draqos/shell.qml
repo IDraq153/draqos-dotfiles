@@ -9,6 +9,7 @@ import qs.theme
 import qs.services
 import qs.bar
 import qs.session
+import qs.launcher
 
 ShellRoot {
     // Una barra por pantalla
@@ -19,6 +20,7 @@ ShellRoot {
 
     // Paneles. Cada parte nueva agrega aqui una linea.
     SessionPanel {}
+    Launcher {}
 
     // qs -c draqos ipc call panel toggle session
     IpcHandler {
