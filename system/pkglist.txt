@@ -45,6 +45,7 @@ neovim
 networkmanager
 nmap
 nodejs
+noto-fonts-emoji
 npm
 openbsd-netcat
 openssh

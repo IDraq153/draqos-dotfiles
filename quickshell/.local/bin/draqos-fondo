@@ -29,7 +29,9 @@ mostrar() {
 }
 
 avisar() {
-    # Quickshell vigila colors.json por su cuenta; hyprlock lo lee al bloquear
+    # Quickshell vigila colors.json, pero no se entera la primera vez que se crea.
+    # hyprlock lo lee al bloquear
+    if command -v qs >/dev/null; then qs -c draqos ipc call theme reload >/dev/null 2>&1 9>&-; fi
     pkill -u "$(id -u)" -USR1 -x kitty
     if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl reload >/dev/null 2>&1; fi
     return 0

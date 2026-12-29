@@ -22,7 +22,8 @@ LazyLoader {
         visible: true
         color: "transparent"
         implicitWidth: card.width
-        implicitHeight: card.height + 12
+        implicitHeight: 480              // fijo, ver components/Popout.qml
+        mask: Region { item: card }
         anchor {
             item: root.target
             edges: Edges.Top
@@ -54,6 +55,7 @@ LazyLoader {
 
         Card {
             id: card
+            y: parent.height - height - 12
             width: column.width + Theme.spacing * 2
             height: column.height + Theme.spacing * 2
             focus: true
