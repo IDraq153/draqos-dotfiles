@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.theme
 import qs.services
 import qs.bar
+import qs.dock
 import qs.session
 
 ShellRoot {
@@ -15,6 +16,12 @@ ShellRoot {
     Variants {
         model: Quickshell.screens
         Bar {}
+    }
+
+    // Y un dock abajo
+    Variants {
+        model: Quickshell.screens
+        Dock {}
     }
 
     // Paneles. Cada parte nueva agrega aqui una linea.
