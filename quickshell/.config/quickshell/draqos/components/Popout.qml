@@ -16,6 +16,7 @@ LazyLoader {
     id: root
     required property Item target
     default property Component content
+    property int maxHeight: 560
     readonly property bool open: Panels.popout === root
     active: open
 
@@ -23,8 +24,11 @@ LazyLoader {
         id: popup
         visible: true
         color: "transparent"
-        implicitWidth: card.width
-        implicitHeight: card.height + 12
+        // Alto fijo: si la ventana cambia de tamano recien abierta deja de dibujarse.
+        // Lo que sobra es transparente y deja pasar los clics.
+        implicitWidth: Math.max(1, card.width)
+        implicitHeight: root.maxHeight
+        mask: Region { item: card }
         anchor {
             item: root.target
             edges: Edges.Bottom

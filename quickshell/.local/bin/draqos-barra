@@ -13,11 +13,19 @@ parar() {
     return 0
 }
 
+# qs -d no avisa si la configuracion tiene un error: se comprueba que contesta
+responde() {
+    for _ in 1 2 3 4 5; do
+        sleep 0.4
+        qs -c draqos ipc call panel list >/dev/null 2>&1 && return 0
+    done
+    return 1
+}
+
 iniciar() {
     if [ "$(elegida)" = quickshell ]; then
         if command -v qs >/dev/null; then
-            # -d vuelve cuando la barra ya cargo, o falla si tiene un error
-            qs -n -d -c draqos && return 0
+            qs -n -d -c draqos && responde && return 0
             echo "Quickshell no pudo arrancar; se usa Waybar. Detalle: qs -c draqos" >&2
         else
             echo "Quickshell no esta instalado; se usa Waybar" >&2

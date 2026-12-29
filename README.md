@@ -5,6 +5,7 @@ Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpap
 ## Contenido
 
 - hypr: hyprland.lua, hyprlock.conf y hypridle.conf
+- quickshell: barra y paneles propios (guía en docs/escritorio-quickshell.md)
 - waybar, kitty, fuzzel, mako, fastfetch: configuración de cada programa
 - bash: prompt de dos colores y fastfetch al abrir kitty
 - themes/palette.md: paleta (solo documentación, no se enlaza)
@@ -15,7 +16,7 @@ Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpap
 
 1. Paquetes oficiales (mesa y vulkan-radeon son para la GPU AMD de esta laptop):
 
-        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
+        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd ttf-iosevka-nerd quickshell xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
 
 2. hyprexpose (AUR; revisar el PKGBUILD antes de compilar):
 
@@ -25,7 +26,7 @@ Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpap
 3. Dotfiles:
 
         git clone git@github.com:IDraq153/draqos-dotfiles.git ~/draqos-dotfiles
-        cd ~/draqos-dotfiles && stow hypr waybar kitty fuzzel mako fastfetch bash
+        cd ~/draqos-dotfiles && mkdir -p ~/.local/bin && stow hypr quickshell waybar kitty fuzzel mako fastfetch bash
         echo '[ -f ~/.config/draqos/bashrc ] && . ~/.config/draqos/bashrc' >> ~/.bashrc
 
    Si en el destino ya existe un archivo real, Stow se detiene sin borrar nada: muévelo y repite.
@@ -53,7 +54,7 @@ greetd abre start-hyprland al arrancar y al cerrar sesion, y hyprlock pide la co
 
 ## Recargar sin reiniciar
 
-Hyprland recarga solo al guardar. Waybar: pkill -SIGUSR2 waybar. Mako: makoctl reload. Kitty: Ctrl + Shift + F5.
+Hyprland y Quickshell recargan solos al guardar. Cambiar de barra: draqos-barra waybar o draqos-barra quickshell. Waybar: pkill -SIGUSR2 waybar. Mako: makoctl reload. Kitty: Ctrl + Shift + F5.
 
 ## Neovim (paquete nvim)
 

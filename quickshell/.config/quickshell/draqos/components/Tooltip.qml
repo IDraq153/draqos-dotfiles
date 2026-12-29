@@ -11,7 +11,7 @@ LazyLoader {
     property bool shown: false
     property bool waited: false
 
-    readonly property bool wanted: shown && text !== "" && Panels.popout === null
+    readonly property bool wanted: shown && text !== "" && Panels.popout === null && Panels.current === ""
     onWantedChanged: { waited = false; if (wanted) delay.restart(); else delay.stop(); }
     readonly property Timer delay: Timer { interval: 450; onTriggered: root.waited = true }
 

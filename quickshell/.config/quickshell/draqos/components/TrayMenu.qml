@@ -1,5 +1,6 @@
 // Menu de un icono de la bandeja, con submenus en el mismo sitio.
 import QtQuick
+import QtQml
 import Quickshell
 import Quickshell.Widgets
 import qs.theme
@@ -10,9 +11,18 @@ Column {
     required property var menu
     property var trail: []               // submenus abiertos
     readonly property int rowWidth: 240
+    width: rowWidth                      // fijo aunque el menu aun no haya llegado
     spacing: 2
 
-    QsMenuOpener { id: opener; menu: root.trail.length > 0 ? root.trail[root.trail.length - 1] : root.menu }
+    // El menu principal sigue abierto mientras se ve un submenu: al cerrarlo la
+    // aplicacion borraria tambien los submenus.
+    QsMenuOpener { id: main; menu: root.menu }
+    Instantiator {
+        id: subs
+        model: ScriptModel { values: root.trail }
+        QsMenuOpener { required property var modelData; menu: modelData }
+    }
+    readonly property var entries: trail.length === 0 ? main.children : subs.count >= trail.length ? subs.objectAt(trail.length - 1).children : null
 
     Clickable {
         visible: root.trail.length > 0
@@ -24,7 +34,7 @@ Column {
     }
 
     Repeater {
-        model: opener.children
+        model: root.entries
         Item {
             id: row
             required property var modelData
