@@ -37,6 +37,7 @@ También es inmediato y se recuerda. Si Quickshell falta o su configuración tie
 | `dock.icono` | Tamaño de los iconos en píxeles |
 | `dock.opacidad` | Opacidad del fondo, de 0 a 1 |
 | `dock.fijadas` | Apps fijadas, por el nombre de su archivo `.desktop` |
+| `actualizaciones.cadaHoras` | Cada cuántas horas se buscan actualizaciones y noticias. `0`: solo con el botón Buscar |
 | `barra` | Módulos y orden. Cada nombre es un archivo de `bar/modules/` |
 
 ### Dock
@@ -50,9 +51,10 @@ Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), cl
 | `shell.qml` | Punto de entrada: barra, lista de paneles y órdenes `qs ipc` |
 | `theme/` | `Theme` (colores, letra, medidas) e `Icons` (iconos por nombre) |
 | `components/` | Piezas compartidas: `Label`, `Icon`, `Card`, `Clickable`, `IconButton`, `BarButton`, `Slider`, `Meter`, `Tooltip`, `Popout`, `Panel` |
-| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `Notifs` |
+| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `News`, `Machine`, `Notifs` |
 | `bar/` | La isla y sus módulos |
 | `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
+| `sysinfo/` | Panel "Mi equipo" |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
 | `launcher/` | El lanzador: `Launcher` (panel), `ResultRow`, `FileSearch` (fd), `LauncherData` (usos y listas), `search.js` (orden de resultados), `abrir.sh` y `emojis.json` |
 
@@ -76,6 +78,21 @@ Necesita `fd` para los archivos, `wl-clipboard` para copiar y `noto-fonts-emoji`
     sudo pacman -S --needed fd wl-clipboard noto-fonts-emoji
 
 `emojis.json` sale de emojibase-data 18.0.0 (licencia MIT), con nombres en español y palabras de búsqueda en español e inglés.
+
+## Mi equipo
+
+Se abre con Super+I, desde el aviso de actualizaciones de la barra o con `qs -c draqos ipc call panel toggle sysinfo`. Enter actualiza, Tab cambia de botón y Escape cierra. Necesita `pacman-contrib` (repositorio oficial); si falta, el panel ofrece instalarlo.
+
+Nada se actualiza ni se borra solo:
+
+- **Buscar** solo consulta. `checkupdates` usa una copia aparte de la base de datos de pacman. Para el AUR se envían a aur.archlinux.org los nombres de los paquetes instalados desde ahí. Los `-git` solo aparecen si cambia su versión publicada.
+- **Actualizar** abre kitty con `sudo pacman -Syu`, donde se ve todo y se escribe la contraseña. Si termina bien sigue con `paru` o `yay`; sin ninguno de los dos, escribe las órdenes para hacerlo a mano. Al final avisa de archivos `.pacnew` y de si falta reiniciar.
+- **Noticias**: si una noticia de archlinux.org pide intervención manual y es posterior a la última actualización completa, sale destacada y "Actualizar" pide confirmar. "Ya las leí" la descarta.
+- **Limpiar** abre kitty y pregunta antes de cada paso: guarda las 2 últimas versiones de cada paquete en la caché y muestra los huérfanos antes de quitarlos.
+
+Las mismas acciones desde una terminal: `~/.local/bin/draqos-mantenimiento actualizar | limpiar | buscar | estado`.
+
+La GPU NVIDIA solo se muestra como dormida o activa: leer sus sensores la despertaría.
 
 ## Agregar un panel
 
@@ -114,7 +131,7 @@ La barra ya tiene botones para estos paneles. Al registrarse el panel, el botón
 | `controlcenter` | Centro de control y red | Atenuado; la red abre `nmtui` |
 | `launcher` | Buscador | Ya existe: abre el lanzador |
 | `notifications` | Campana | Usa mako |
-| `sysinfo` | Aviso de actualizaciones | El aviso está oculto |
+| `sysinfo` | Aviso de actualizaciones | Ya existe: "Mi equipo" |
 
 ## Agregar un módulo a la barra
 

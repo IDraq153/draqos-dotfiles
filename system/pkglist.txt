@@ -23,6 +23,7 @@ greetd
 greetd-regreet
 grim
 grub
+hwdata
 hydra
 hypridle
 hyprland
@@ -47,6 +48,7 @@ npm
 openbsd-netcat
 openssh
 os-prober
+pacman-contrib
 pipewire
 pipewire-alsa
 pipewire-pulse

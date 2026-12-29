@@ -17,6 +17,9 @@
       "thunar"
     ]
   },
+  "actualizaciones": {
+    "cadaHoras": 3
+  },
   "barra": [
     "ControlCenter",
     "Search",
