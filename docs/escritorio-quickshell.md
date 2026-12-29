@@ -182,7 +182,7 @@ Se recarga al cambiar el archivo, o con `qs -c draqos ipc call theme reload`.
 Necesita `matugen` (repositorio oficial) y enlazar su paquete:
 
     sudo pacman -S --needed matugen
-    cd ~/draqos-dotfiles && stow -R quickshell && stow matugen
+    cd ~/draqos-dotfiles && stow -R quickshell matugen && stow --no-folding gtk
 
 Las imágenes van en `~/Imágenes/Fondos` o en `wallpapers/` de este repo. Valen JPG, PNG y WebP (la miniatura de WebP necesita `qt6-imageformats`). En el selector: flechas y Enter, `C` cambia entre los colores del fondo y la paleta DraqOS, `R` pone uno al azar.
 
@@ -195,15 +195,21 @@ Todo lo hace `~/.local/bin/draqos-fondo`, que también sirve en una terminal del
 | Archivo de `~/.local/state/draqos/` | Lo lee |
 | :--- | :--- |
 | `fondo` (enlace a la imagen) | swaybg y hyprlock |
-| `colors.json` | Quickshell y los bordes de ventana de `hyprland.lua` |
+| `colors.json` | Quickshell (y `hyprland.lua` al iniciar, si se vuelven a poner bordes) |
 | `kitty.conf` | kitty, al final de `kitty.conf` |
 | `hyprlock.conf` | hyprlock |
+| `fuzzel.ini` | fuzzel (`Super + R`) |
+| `gtk.css` | Apps GTK 3 como Thunar, al abrirlas de nuevo (`thunar -q` para cerrarlo del todo). Necesita `stow --no-folding gtk` |
 
 Las plantillas están en `matugen/.config/matugen/templates/`. matugen escribe en la subcarpeta `nuevo` y `draqos-fondo` solo pasa los archivos a su sitio si están completos.
 
 Cada programa conserva en este repo sus colores de siempre y los generados van encima. Si faltan, todo funciona con la paleta DraqOS, también la pantalla de bloqueo. Para empezar de cero: `rm -r ~/.local/state/draqos/{colors.json,kitty.conf,hyprlock.conf,fondo}`.
 
-Para volver a las ventanas de antes, en `hyprland.lua`: `border_size = 0`, `rounding = 12`, y `enabled = false` en `shadow` y `blur`. El desenfoque es lo que más gasta batería.
+### Fundidos y bordes
+
+El fondo lo pinta `wallpapers/Wallpaper.qml` en una capa propia sobre swaybg y lo cambia con un fundido; los colores pasan de unos a otros en el mismo tiempo (`animSlow` en `theme/Theme.qml`). Con Waybar, o si Qt no puede abrir la imagen, se ve swaybg debajo.
+
+Las ventanas, el dock, los paneles y el bloqueo no llevan borde. Para volver a ponerlo en las ventanas, en `hyprland.lua`: `border_size = 2` (y `rounding = 16` para las esquinas de antes). La ventana activa se distingue porque las demás se oscurecen (`dim_strength`). Para gastar menos batería, `enabled = false` en `blur`, que es lo que más consume.
 
 ## Si algo falla
 

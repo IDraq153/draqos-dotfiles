@@ -19,6 +19,7 @@ Singleton {
     property var files: []             // rutas completas, por nombre
     property bool listed: false        // ya se busco al menos una vez
     property string current: ""        // ruta del que esta puesto
+    property string shown: ""          // lo que pinta wallpapers/Wallpaper.qml
     property bool colors: true         // colores generados del fondo
     property bool matugen: true        // esta instalado
     property string error: ""
@@ -26,6 +27,15 @@ Singleton {
     readonly property bool busy: change.running
 
     function name(path) { return path.split("/").pop().replace(/\.[^.]+$/, ""); }
+
+    // Al abrir Quickshell, el fondo que ya estaba puesto
+    Process {
+        running: true
+        command: ["readlink", "-e", (Quickshell.env("XDG_STATE_HOME") || root.home + "/.local/state") + "/draqos/fondo"]
+        stdout: StdioCollector {
+            onStreamFinished: if (root.shown === "") root.shown = text.replace(/\n$/, "")
+        }
+    }
 
     function refresh() {
         error = "";

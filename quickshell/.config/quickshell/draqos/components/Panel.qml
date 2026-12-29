@@ -43,7 +43,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 color: Theme.alpha("#000000", root.dim)
-                NumberAnimation on opacity { from: 0; to: 1; duration: Theme.animNormal }
+                NumberAnimation on opacity { from: 0; to: 1; duration: Theme.animNormal; easing.type: Easing.OutCubic }
                 MouseArea { anchors.fill: parent; onClicked: Panels.close() }
             }
 
@@ -72,8 +72,8 @@ Scope {
                         focus: true
                         sourceComponent: root.content
                     }
-                    NumberAnimation on opacity { from: 0; to: 1; duration: Theme.animNormal }
-                    NumberAnimation on scale { from: 0.94; to: 1; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    NumberAnimation on opacity { from: 0; to: 1; duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    NumberAnimation on scale { from: 0.96; to: 1; duration: Theme.animNormal + 60; easing.type: Easing.OutQuint }
                 }
             }
         }

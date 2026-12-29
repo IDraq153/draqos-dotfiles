@@ -28,17 +28,22 @@ mostrar() {
     return 0
 }
 
+# Quickshell pinta la imagen encima de swaybg y la cambia con un fundido
+fundir() {
+    if command -v qs >/dev/null; then qs -c draqos ipc call fondo mostrar "$1" >/dev/null 2>&1 9>&-; fi
+    return 0
+}
+
 avisar() {
     # Quickshell vigila colors.json, pero no se entera la primera vez que se crea.
     # hyprlock lo lee al bloquear
     if command -v qs >/dev/null; then qs -c draqos ipc call theme reload >/dev/null 2>&1 9>&-; fi
     pkill -u "$(id -u)" -USR1 -x kitty
-    if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl reload >/dev/null 2>&1; fi
     return 0
 }
 
 quitar_colores() {
-    rm -f "$estado/colors.json" "$estado/kitty.conf"
+    rm -f "$estado/colors.json" "$estado/kitty.conf" "$estado/fuzzel.ini" "$estado/gtk.css"
     printf '$fondo = %s\n' "$fondo" > "$estado/hyprlock.tmp" &&
         mv "$estado/hyprlock.tmp" "$estado/hyprlock.conf"
 }
@@ -61,7 +66,9 @@ generar() {
     fi
     printf '$fondo = %s\n' "$fondo" >> "$nuevo_dir/hyprlock.conf"
     mv "$nuevo_dir/colors.json" "$nuevo_dir/kitty.conf" "$nuevo_dir/hyprlock.conf" "$estado/"
-    rmdir "$nuevo_dir"
+    # fuzzel y GTK van aparte: si faltaran, el resto cambia igual
+    mv "$nuevo_dir/fuzzel.ini" "$nuevo_dir/gtk.css" "$estado/" 2>/dev/null
+    rm -rf "$nuevo_dir"
 }
 
 enlazar() {
@@ -82,14 +89,21 @@ case "$1" in
         fi
         anterior=$(readlink "$fondo")
         enlazar "$imagen"
-        if ! mostrar; then
-            [ -z "$anterior" ] || enlazar "$anterior"
-            exit 1
-        fi
+        # Primero los colores, para que cambien a la vez que el fondo
         fallo=0
         if con_colores; then generar || fallo=1; fi
         [ -f "$estado/hyprlock.conf" ] || quitar_colores
+        fundir "$imagen"
         avisar
+        if ! mostrar; then
+            if [ -n "$anterior" ]; then
+                enlazar "$anterior"
+                if con_colores; then generar; else quitar_colores; fi
+                fundir "$anterior"
+                avisar
+            fi
+            exit 1
+        fi
         exit $fallo
         ;;
     colores)
