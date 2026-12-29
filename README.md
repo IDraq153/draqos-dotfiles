@@ -53,7 +53,7 @@ Los colores generados, el fondo elegido y el historial del lanzador se guardan e
 
 1. Paquetes oficiales (mesa y vulkan-radeon son para la GPU AMD de esta laptop):
 
-        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd ttf-iosevka-nerd noto-fonts-emoji fd quickshell matugen pacman-contrib playerctl bluez bluez-utils xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
+        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd ttf-iosevka-nerd noto-fonts-emoji fd quickshell matugen pacman-contrib hwdata playerctl bluez bluez-utils xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
 
 2. hyprexpose (AUR; revisar el PKGBUILD antes de compilar):
 
@@ -62,7 +62,7 @@ Los colores generados, el fondo elegido y el historial del lanzador se guardan e
 
 3. Dotfiles:
 
-        git clone git@github.com:IDraq153/draqos-dotfiles.git ~/draqos-dotfiles
+        git clone https://github.com/IDraq153/draqos-dotfiles.git ~/draqos-dotfiles
         cd ~/draqos-dotfiles && mkdir -p ~/.local/bin && stow hypr quickshell matugen waybar kitty fuzzel mako fastfetch bash && stow --no-folding gtk
         echo '[ -f ~/.config/draqos/bashrc ] && . ~/.config/draqos/bashrc' >> ~/.bashrc
 
@@ -75,6 +75,8 @@ Los colores generados, el fondo elegido y el historial del lanzador se guardan e
         sudo cp system/etc/default/grub /etc/default/grub
         sudo grub-mkconfig -o /boot/grub/grub.cfg
         sudo systemctl enable greetd
+
+5. Cerrar sesión y volver a entrar. Barra, dock, fondo y lienzo arrancan solos, con el fondo de `wallpapers/`. Los tuyos van en `~/Imágenes/Fondos` y se eligen con Super + W.
 
 ## Arranque y bloqueo
 
@@ -131,6 +133,16 @@ Solo a la barra de antes, en una terminal del escritorio (no por SSH):
     draqos-barra quickshell      # vuelve el escritorio nuevo
 
 Si `draqos-barra` no se encuentra, usa `~/.local/bin/draqos-barra`. El cambio se recuerda, y si Quickshell no arranca al iniciar sesión, Waybar entra sola.
+
+Del lienzo a las columnas de antes: Super + G, y otra vez para volver.
+
+El escritorio completo de antes (sin Quickshell ni lienzo) es el commit `3a893eb`:
+
+    draqos-barra waybar
+    cd ~/draqos-dotfiles && stow -D hypr quickshell matugen gtk
+    git switch --detach 3a893eb && stow hypr      # y cerrar sesión
+
+Para regresar: `stow -D hypr && git switch main && stow hypr quickshell matugen && stow --no-folding gtk`.
 
 Si el escritorio no responde: Ctrl + Alt + F2, iniciar sesión y
 
