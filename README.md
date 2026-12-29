@@ -26,7 +26,7 @@ Los ajustes diarios (dock, clima, módulos de la barra) están en `quickshell/.c
 
 | Paquete | Qué configura |
 | :--- | :--- |
-| `hypr` | Hyprland (`hyprland.lua`: ventanas, atajos y arranque), bloqueo (`hyprlock.conf`) e inactividad (`hypridle.conf`: bloquea a los 10 minutos) |
+| `hypr` | Hyprland (`hyprland.lua`: ventanas, atajos y arranque; `lienzo.lua`: las ventanas sueltas), bloqueo (`hyprlock.conf`) e inactividad (`hypridle.conf`: bloquea a los 10 minutos) |
 | `matugen` | Plantillas que convierten el fondo en colores para Quickshell, kitty, hyprlock, fuzzel y GTK |
 | `gtk` | Lleva esos colores a Thunar y demás apps GTK 3 (`stow --no-folding gtk`) |
 | `kitty` | Terminal translúcida |
@@ -88,14 +88,39 @@ greetd abre start-hyprland al arrancar y al cerrar sesion, y hyprlock pide la co
 - Super + X: cerrar la ventana
 - Super + T: Firefox
 - Super + O: captura de una zona, guardada en ~/Capturas y copiada al portapapeles
-- Super + Tab: vista general de espacios de trabajo (hyprexpose)
+- Super + F: maximizar la ventana y volver
 - Super + L: bloquear
 - Super + C: centro de control
 - Super + N: notificaciones
 - Super + W: fondos y colores
 - Super + I: Mi equipo
-- Super + Shift + flechas: mover la ventana
 - Alt + Tab: siguiente ventana
+- Super + G: cambiar entre el lienzo y el mosaico
+
+### El lienzo
+
+Las ventanas quedan sueltas en un espacio sin bordes, uno por cada espacio de trabajo, y la vista se mueve por él.
+
+| Con el mouse | |
+| :--- | :--- |
+| Arrastrar el fondo | Mover la vista (con Super también) |
+| Super + rueda apretada | Mover la vista, también encima de una ventana |
+| Tres dedos en el panel táctil | Mover la vista |
+| Cuatro dedos a los lados | Cambiar de espacio de trabajo |
+| Super + arrastrar una ventana | Moverla. Con el botón derecho, cambiar su tamaño |
+| Rueda hacia abajo en el fondo, o Super + rueda | Alejarse para ver todo |
+
+| Con el teclado | |
+| :--- | :--- |
+| Super + Tab | Alejarse para ver todo |
+| Super + flechas | Ir a la ventana de ese lado |
+| Super + Shift + flechas | Mover la ventana |
+| Super + Z | Juntar las ventanas alrededor de la enfocada |
+| Super + V | Fijar la ventana a la pantalla: no se mueve con la vista |
+
+Elegir una ventana en el dock o con Alt + Tab lleva la vista hasta ella. Con la vista alejada: clic para ir, arrastrar para mover ventanas, rueda para acercarse, O para ordenar y Escape para volver.
+
+En el mosaico (Super + G) vuelven las columnas de antes: Super + Tab es hyprexpose, Super + rueda y tres dedos cambian de espacio y Super + V suelta una ventana. El modo se recuerda en `~/.local/state/draqos/ventanas`.
 
 ## Volver atrás
 

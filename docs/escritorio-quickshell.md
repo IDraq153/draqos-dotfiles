@@ -57,6 +57,7 @@ Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), cl
 | `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
 | `sysinfo/` | Panel "Mi equipo" |
 | `wallpapers/` | Selector de fondos (Super + W) |
+| `lienzo/` | Las ventanas vistas de lejos (Super + Tab). Mover ventanas lo hace `hypr/.config/hypr/lienzo.lua`; ajustes al principio de ese archivo |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
 | `launcher/` | El lanzador: `Launcher` (panel), `ResultRow`, `FileSearch` (fd), `LauncherData` (usos y listas), `search.js` (orden de resultados), `abrir.sh` y `emojis.json` |
 | `controlcenter/` | Centro de control: `Tile` (control rápido), páginas de Wi-Fi y Bluetooth, `Monitor` |
@@ -224,3 +225,5 @@ Con todas las partes juntas, del mismo modo: solo queda un panel abierto a la ve
 Falta verlo en la laptop: cerrar un desplegable al pulsar fuera (usa una función propia de Hyprland), los espacios de trabajo reales, el wifi real, el brillo y varias pantallas.
 
 Lanzador: probado del mismo modo, con teclado simulado y apps falsas: búsqueda en las cuatro categorías, abrir, copiar un emoji y rutas con espacios y símbolos. Falta en la laptop: el atajo real, abrir programas de verdad, la captura de una zona y la velocidad con tu carpeta personal.
+
+Lienzo: probado en un Hyprland 0.57.2 aparte, con mouse y teclado simulados: arrastrar el fondo y las ventanas, la vista alejada, el dock, Alt + Tab, diálogos, cerrar ventanas y el cambio a mosaico y de vuelta. Faltan los gestos del panel táctil y varias pantallas.

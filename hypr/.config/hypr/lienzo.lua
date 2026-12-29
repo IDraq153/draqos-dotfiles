@@ -116,7 +116,18 @@ local function shift(windows, dx, dy)
     end
 end
 
+local peeking    -- ventanas asomadas por M.peek, con su sitio
+local function endPeek()
+    if not peeking then return end
+    for _, p in ipairs(peeking) do
+        if p.window.mapped then run(hl.dsp.window.move({ x = p.x, y = p.y, window = p.window })) end
+    end
+    peeking = nil
+    stillRule:set_enabled(false)
+end
+
 local function endPan()
+    endPeek()
     if not pan then return end
     if pan.timer then pan.timer:set_enabled(false) end
     if pan.moving then stillRule:set_enabled(false) end
@@ -240,12 +251,11 @@ local function isHelper(window)
     return false
 end
 
--- Un dialogo: ventana chica de un programa que ya tiene otra mas grande
+-- La ventana del mismo programa usada hace menos
 local function ownerOf(window, others)
     local owner
     for _, o in ipairs(others) do
-        if o.pid == window.pid and o.size.x > window.size.x * 1.15 and o.size.y > window.size.y * 1.15
-            and (not owner or o.focus_history_id < owner.focus_history_id) then owner = o end
+        if o.pid == window.pid and (not owner or o.focus_history_id < owner.focus_history_id) then owner = o end
     end
     return owner
 end
@@ -280,18 +290,23 @@ end
 local function onOpen(window)
     if pan then pan.stale = true end
     local monitor = window.monitor
-    if not monitor or not window.floating or window.pinned or (window.fullscreen or 0) ~= 0 then return end
+    if not monitor or window.pinned or (window.fullscreen or 0) ~= 0 then return end
     local others = {}
     for _, w in ipairs(canvasWindows(window.workspace)) do
         if w ~= window then others[#others + 1] = w end
     end
-    if isHelper(window) then return end
-    local owner = ownerOf(window, others)
+    if isHelper(window) then
+        run(hl.dsp.window.float({ action = "on", window = window }))
+        return
+    end
+    -- Hyprland ya deja flotando los dialogos: van sobre la ventana que los abrio
+    local owner = window.floating and ownerOf(window, others)
     if owner then
         local b, s = boxOf(owner), window.size
         run(hl.dsp.window.move({ x = round(b.x + (b.w - s.x) / 2), y = round(b.y + (b.h - s.y) / 2), window = window }))
         return
     end
+    if not window.floating then run(hl.dsp.window.float({ action = "on", window = window })) end
     local taken = {}
     for _, w in ipairs(others) do taken[#taken + 1] = boxOf(w) end
     local view = viewOf(monitor)
@@ -379,6 +394,27 @@ function M.tidy()
     end
 end
 
+-- Hyprland no captura ventanas que estan del todo fuera de la pantalla. Para que
+-- la vista alejada tenga sus miniaturas, se asoman un pixel por la esquina un
+-- instante y vuelven a su sitio.
+function M.peek()
+    endPeek()
+    local monitor = hl.get_active_monitor()
+    if not monitor then return end
+    local screen = { x = monitor.x, y = monitor.y, w = monitor.width / monitor.scale, h = monitor.height / monitor.scale }
+    local list = {}
+    for _, w in ipairs(canvasWindows(visibleWorkspace(monitor))) do
+        if visiblePart(boxOf(w), screen) == 0 then list[#list + 1] = { window = w, x = w.at.x, y = w.at.y } end
+    end
+    if #list == 0 then return end
+    peeking = list
+    stillRule:set_enabled(true)
+    for _, p in ipairs(list) do
+        run(hl.dsp.window.move({ x = math.floor(screen.x + screen.w) - 1, y = math.floor(screen.y + screen.h) - 1, window = p.window }))
+    end
+    hl.timer(function() if peeking == list then endPeek() end end, { timeout = 300, type = "oneshot" })
+end
+
 -- Las que usa la vista alejada de Quickshell. "x" y "y" son el punto del lienzo
 -- que debe quedar en el centro de la pantalla.
 function M.view(x, y)
@@ -402,6 +438,7 @@ function M.focusOn(address)
 end
 
 function M.put(address, x, y)
+    endPeek()
     local window = hl.get_window("address:" .. address)
     if window and window.floating then run(hl.dsp.window.move({ x = round(x), y = round(y), window = window })) end
 end
@@ -459,7 +496,6 @@ function M.setup(mainMod)
 
     -- Las ventanas pueden quedar fuera de la pantalla
     hl.config({ misc = { new_float_force_onscreen = 0, float_force_onscreen = 0 } })
-    hl.window_rule({ name = "lienzo", match = { class = ".*" }, float = true })
     stillRule = hl.window_rule({ name = "lienzo-quieto", match = { class = ".*" }, no_anim = true })
     stillRule:set_enabled(false)
 

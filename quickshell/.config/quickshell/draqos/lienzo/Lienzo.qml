@@ -53,7 +53,7 @@ Scope {
             readonly property int originY: monitor?.y ?? 0
 
             // Hyprland tarda un momento en contestar donde esta cada ventana
-            Timer { id: ready; interval: 60; onTriggered: { map.load(); map.fit(); } }
+            Timer { id: ready; interval: 60; onTriggered: { map.load(); map.fit(); root.lua("peek()"); } }
 
             // Tapa las ventanas de verdad, que siguen debajo
             Rectangle {
@@ -274,15 +274,22 @@ Scope {
                             opacity: thumb.selected && !map.leaving ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
                         }
-                        Label {
-                            anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 6 }
-                            width: Math.min(implicitWidth, parent.width)
-                            horizontalAlignment: Text.AlignHCenter
-                            text: thumb.modelData.title
-                            font.pixelSize: Theme.fontSmall
-                            color: thumb.selected ? Theme.textStrong : Theme.textMuted
-                            opacity: map.leaving ? 0 : 1
+                        Rectangle {
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 }
+                            width: Math.min(caption.implicitWidth + 24, parent.width - 16)
+                            height: 26
+                            radius: 13
+                            color: Theme.alpha(thumb.selected ? Theme.primary : Theme.background, thumb.selected ? 1 : 0.85)
+                            opacity: map.loaded && !map.leaving && parent.width > 60 ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+                            Label {
+                                id: caption
+                                anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                                horizontalAlignment: Text.AlignHCenter
+                                text: thumb.modelData.title
+                                font.pixelSize: Theme.fontSmall
+                                color: thumb.selected ? Theme.onPrimary : Theme.text
+                            }
                         }
                         MouseArea {
                             id: mouse
