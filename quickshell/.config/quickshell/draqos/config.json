@@ -6,6 +6,9 @@
     "activo": true,
     "ciudad": ""
   },
+  "actualizaciones": {
+    "cadaHoras": 3
+  },
   "barra": [
     "ControlCenter",
     "Search",

@@ -22,7 +22,10 @@ Singleton {
         right: 0xf0142, left: 0xf0141, check: 0xf012c, close: 0xf0156,
         sunny: 0xf0599, clearNight: 0xf0594, partlyCloudy: 0xf0595, partlyCloudyNight: 0xf0f31,
         cloudy: 0xf0590, fog: 0xf0591, rainy: 0xf0597, pouring: 0xf0596, snowy: 0xf0598, storm: 0xf0593,
-        humidity: 0xf058e, wind: 0xf059d
+        humidity: 0xf058e, wind: 0xf059d,
+        // Mi equipo
+        refresh: 0xf0450, broom: 0xf00e2, news: 0xf0395, alert: 0xf0026, openLink: 0xf03cc,
+        gpu: 0xf08ae, package: 0xf03d6, arch: 0xf303
     })
     function get(name) {
         const c = codes[name];
