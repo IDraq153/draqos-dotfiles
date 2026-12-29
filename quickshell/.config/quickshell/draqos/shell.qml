@@ -13,6 +13,8 @@ import qs.session
 import qs.launcher
 import qs.sysinfo
 import qs.wallpapers
+import qs.controlcenter
+import qs.notifications
 
 ShellRoot {
     // Una barra por pantalla
@@ -32,6 +34,11 @@ ShellRoot {
     Launcher {}
     SysInfoPanel {}
     WallpaperPanel {}
+    ControlCenter {}
+    NotificationsPanel {}
+
+    // Avisos que aparecen arriba a la derecha
+    NotificationPopups {}
 
     // qs -c draqos ipc call panel toggle session
     IpcHandler {

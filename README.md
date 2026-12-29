@@ -50,6 +50,8 @@ greetd abre start-hyprland al arrancar y al cerrar sesion, y hyprlock pide la co
 - Super + O: captura de una zona, guardada en ~/Capturas y copiada al portapapeles
 - Super + Tab: vista general de espacios de trabajo (hyprexpose)
 - Super + L: bloquear
+- Super + C: centro de control (con Quickshell)
+- Super + N: notificaciones
 - Super + Shift + flechas: mover la ventana
 - Alt + Tab: siguiente ventana
 

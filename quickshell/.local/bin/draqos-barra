@@ -3,6 +3,7 @@
 #   draqos-barra quickshell | waybar   cambia ahora y lo recuerda
 #   draqos-barra iniciar               arranca la recordada (lo usa hyprland.lua)
 #   draqos-barra estado                dice cual esta elegida
+# Quickshell muestra las notificaciones el mismo; con Waybar las lleva mako.
 estado="${XDG_STATE_HOME:-$HOME/.local/state}/draqos"
 
 elegida() { cat "$estado/barra" 2>/dev/null || echo quickshell; }
@@ -22,16 +23,29 @@ responde() {
     return 1
 }
 
+# mako se cierra si Quickshell aun no solto las notificaciones: se reintenta
+abrir_mako() {
+    for _ in 1 2 3 4 5; do
+        pgrep -x -r R,S,D mako >/dev/null && return 0
+        setsid mako >/dev/null 2>&1 &
+        sleep 0.4
+    done
+}
+
 iniciar() {
     if [ "$(elegida)" = quickshell ]; then
         if command -v qs >/dev/null; then
-            qs -n -d -c draqos && responde && return 0
+            if qs -n -d -c draqos && responde; then
+                pkill -x mako            # Quickshell toma el relevo al cerrarse
+                return 0
+            fi
             echo "Quickshell no pudo arrancar; se usa Waybar. Detalle: qs -c draqos" >&2
         else
             echo "Quickshell no esta instalado; se usa Waybar" >&2
         fi
     fi
     setsid waybar >/dev/null 2>&1 &
+    abrir_mako
 }
 
 case "$1" in
