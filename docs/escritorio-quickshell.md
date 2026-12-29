@@ -17,7 +17,7 @@ El cambio es inmediato y se recuerda para el siguiente inicio de sesión.
 
     ~/.local/bin/draqos-barra waybar
 
-También es inmediato y se recuerda. Si Quickshell falta o su configuración tiene un error al iniciar sesión, arranca Waybar solo. Si el escritorio no responde: `Ctrl + Alt + F2`, iniciar sesión y
+También es inmediato y se recuerda, y mako vuelve a mostrar las notificaciones. Si Quickshell falta o su configuración tiene un error al iniciar sesión, arranca Waybar (con mako) solo. Si el escritorio no responde: `Ctrl + Alt + F2`, iniciar sesión y
 
     mkdir -p ~/.local/state/draqos && echo waybar > ~/.local/state/draqos/barra
 
@@ -41,9 +41,31 @@ También es inmediato y se recuerda. Si Quickshell falta o su configuración tie
 | `shell.qml` | Punto de entrada: barra, lista de paneles y órdenes `qs ipc` |
 | `theme/` | `Theme` (colores, letra, medidas) e `Icons` (iconos por nombre) |
 | `components/` | Piezas compartidas: `Label`, `Icon`, `Card`, `Clickable`, `IconButton`, `BarButton`, `Slider`, `Meter`, `Tooltip`, `Popout`, `Panel` |
-| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `Notifs` |
+| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `Notifs`, `Awake` |
 | `bar/` | La isla y sus módulos |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
+| `controlcenter/` | Centro de control: `Tile` (control rápido), páginas de Wi-Fi y Bluetooth, `Monitor` |
+| `notifications/` | Avisos arriba a la derecha y panel con la lista |
+| `scripts/` | `sensores.sh`: GPU y temperaturas |
+
+## Centro de control (Super + C)
+
+- Wi-Fi y Bluetooth: clic enciende o apaga; la flecha (o clic derecho) abre la lista. Buscan solo mientras la lista está abierta. La clave del Wi-Fi se entrega a NetworkManager y no se guarda en este repo. Las redes de empresa (usuario y clave) abren `nmtui`.
+- Bluetooth sale como "No disponible" si el servicio está apagado: `sudo systemctl enable --now bluetooth`. Los teclados que piden un código se emparejan con `bluetoothctl`.
+- Siempre activa: impide el bloqueo por inactividad de hypridle. No impide suspender.
+- Capturar: lo mismo que `Super + O`.
+- Monitor: la GPU que se mide es la integrada (AMD). De la NVIDIA solo se ve si está dormida o despierta, porque leer su uso o temperatura la despertaría y gastaría batería.
+
+Para otro control rápido, agregar un `Tile` en el `Grid` de `ControlCenter.qml`.
+
+## Notificaciones (Super + N)
+
+- Clic en un aviso: lo abre. Clic derecho o la X: lo descarta. Con el ratón encima no se va.
+- Duran 5 segundos, o lo que pida la app; las urgentes esperan a que las cierres. Después quedan en el panel (las últimas 60) hasta borrarlas o cerrar sesión.
+- "No molestar" las guarda sin mostrarlas, salvo las urgentes.
+- `qs -c draqos ipc call notifs silence` cambia "No molestar"; `notifs clear` las borra todas.
+
+Solo un programa puede mostrar notificaciones, así que `draqos-barra` cierra mako al usar Quickshell y lo abre al volver a Waybar.
 
 ## Agregar un panel
 

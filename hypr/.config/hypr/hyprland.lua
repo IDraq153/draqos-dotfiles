@@ -44,9 +44,9 @@ local menu        = "fuzzel"
 --
 hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprlock")
-  -- Quickshell, o Waybar si no arranca. Para cambiar: draqos-barra waybar
+  -- Quickshell, o Waybar con mako si no arranca. Para cambiar: draqos-barra waybar
+  -- Si falta draqos-barra, mako lo abre D-Bus con el primer aviso.
   hl.exec_cmd("$HOME/.local/bin/draqos-barra iniciar || waybar")
-  hl.exec_cmd("mako")
   hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
   hl.exec_cmd("hypridle")
   hl.exec_cmd("swaybg -i /home/draq/draqos-dotfiles/wallpapers/ciudad-pixel.jpg -m fill")
@@ -381,3 +381,7 @@ hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+
+-- Centro de control y notificaciones (Quickshell; con Waybar, N repite el ultimo aviso)
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle controlcenter"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle notifications || makoctl restore"))

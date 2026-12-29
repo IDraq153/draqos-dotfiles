@@ -22,7 +22,13 @@ Singleton {
         right: 0xf0142, left: 0xf0141, check: 0xf012c, close: 0xf0156,
         sunny: 0xf0599, clearNight: 0xf0594, partlyCloudy: 0xf0595, partlyCloudyNight: 0xf0f31,
         cloudy: 0xf0590, fog: 0xf0591, rainy: 0xf0597, pouring: 0xf0596, snowy: 0xf0598, storm: 0xf0593,
-        humidity: 0xf058e, wind: 0xf059d
+        humidity: 0xf058e, wind: 0xf059d,
+
+        // Centro de control y notificaciones
+        bluetooth: 0xf00af, bluetoothOff: 0xf00b2, bluetoothOn: 0xf00b1,
+        microphone: 0xf036c, microphoneOff: 0xf036d, coffee: 0xf0176, coffeeOff: 0xf0faa,
+        screenshot: 0xf0e51, gpu: 0xf08ae, alert: 0xf0028, trash: 0xf0a7a, key: 0xf0306, eye: 0xf0208, eyeOff: 0xf0209,
+        headphones: 0xf02cb, mouse: 0xf037d, keyboard: 0xf030c, phone: 0xf011c, gamepad: 0xf0297
     })
     function get(name) {
         const c = codes[name];

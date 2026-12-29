@@ -9,6 +9,8 @@ import qs.theme
 import qs.services
 import qs.bar
 import qs.session
+import qs.controlcenter
+import qs.notifications
 
 ShellRoot {
     // Una barra por pantalla
@@ -19,6 +21,11 @@ ShellRoot {
 
     // Paneles. Cada parte nueva agrega aqui una linea.
     SessionPanel {}
+    ControlCenter {}
+    NotificationsPanel {}
+
+    // Avisos que aparecen arriba a la derecha
+    NotificationPopups {}
 
     // qs -c draqos ipc call panel toggle session
     IpcHandler {
