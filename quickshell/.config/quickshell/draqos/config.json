@@ -1,0 +1,25 @@
+{
+  "idioma": "es",
+  "reloj24h": false,
+  "espacios": 5,
+  "clima": {
+    "activo": true,
+    "ciudad": ""
+  },
+  "barra": [
+    "ControlCenter",
+    "Search",
+    "Clock",
+    "Weather",
+    "Workspaces",
+    "Media",
+    "Tray",
+    "Updates",
+    "SysStats",
+    "Notifications",
+    "Network",
+    "Volume",
+    "Battery",
+    "Power"
+  ]
+}

@@ -44,7 +44,8 @@ local menu        = "fuzzel"
 --
 hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprlock")
-  hl.exec_cmd("waybar")
+  -- Quickshell, o Waybar si no arranca. Para cambiar: draqos-barra waybar
+  hl.exec_cmd("$HOME/.local/bin/draqos-barra iniciar || waybar")
   hl.exec_cmd("mako")
   hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
   hl.exec_cmd("hypridle")

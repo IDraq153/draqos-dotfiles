@@ -1,0 +1,42 @@
+#!/bin/sh
+# Elige que barra usa el escritorio, sin cerrar la sesion.
+#   draqos-barra quickshell | waybar   cambia ahora y lo recuerda
+#   draqos-barra iniciar               arranca la recordada (lo usa hyprland.lua)
+#   draqos-barra estado                dice cual esta elegida
+estado="${XDG_STATE_HOME:-$HOME/.local/state}/draqos"
+
+elegida() { cat "$estado/barra" 2>/dev/null || echo quickshell; }
+
+parar() {
+    pkill -x waybar
+    command -v qs >/dev/null && qs -c draqos kill >/dev/null 2>&1
+    return 0
+}
+
+iniciar() {
+    if [ "$(elegida)" = quickshell ]; then
+        if command -v qs >/dev/null; then
+            # -d vuelve cuando la barra ya cargo, o falla si tiene un error
+            qs -n -d -c draqos && return 0
+            echo "Quickshell no pudo arrancar; se usa Waybar. Detalle: qs -c draqos" >&2
+        else
+            echo "Quickshell no esta instalado; se usa Waybar" >&2
+        fi
+    fi
+    setsid waybar >/dev/null 2>&1 &
+}
+
+case "$1" in
+    quickshell|waybar)
+        if [ -z "$WAYLAND_DISPLAY" ]; then
+            echo "Ejecutalo en una terminal del escritorio, no por SSH" >&2
+            exit 1
+        fi
+        mkdir -p "$estado" && echo "$1" > "$estado/barra"
+        parar
+        iniciar
+        ;;
+    iniciar) iniciar ;;
+    estado) elegida ;;
+    *) sed -n '2,5p' "$0"; exit 2 ;;
+esac

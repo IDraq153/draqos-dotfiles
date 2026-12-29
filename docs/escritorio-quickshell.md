@@ -1,0 +1,104 @@
+# Escritorio con Quickshell
+
+Barra y paneles propios al estilo de Monolith, sobre Hyprland. Vive en el paquete de Stow `quickshell` y se ejecuta con `qs -c draqos`.
+
+## Probarlo
+
+Necesita `quickshell` y, para la letra nueva, `ttf-iosevka-nerd` (sin ella usa JetBrains Mono). Los dos están en los repositorios oficiales.
+
+    sudo pacman -S --needed quickshell ttf-iosevka-nerd
+    cd ~/draqos-dotfiles && stow quickshell
+    ~/.local/bin/draqos-barra quickshell      # en una terminal del escritorio, no por SSH
+
+El cambio es inmediato y se recuerda para el siguiente inicio de sesión.
+
+## Volver a Waybar
+
+    ~/.local/bin/draqos-barra waybar
+
+También es inmediato y se recuerda. Si Quickshell falta o su configuración tiene un error al iniciar sesión, arranca Waybar solo. Si el escritorio no responde: `Ctrl + Alt + F2`, iniciar sesión y
+
+    mkdir -p ~/.local/state/draqos && echo waybar > ~/.local/state/draqos/barra
+
+## Ajustes diarios: config.json
+
+`quickshell/.config/quickshell/draqos/config.json`. Se aplica al guardar.
+
+| Clave | Qué hace |
+| :--- | :--- |
+| `idioma` | Idioma de las fechas (`es`, `es_PE`, `en`...) |
+| `reloj24h` | `true` para 20:08, `false` para 8:08 PM |
+| `espacios` | Cuántos espacios de trabajo se ven siempre |
+| `clima.activo` | `false` quita el clima y no consulta internet |
+| `clima.ciudad` | Vacío: la ciudad de la zona horaria. El nombre se envía a open-meteo.com |
+| `barra` | Módulos y orden. Cada nombre es un archivo de `bar/modules/` |
+
+## Carpetas
+
+| Carpeta | Contenido |
+| :--- | :--- |
+| `shell.qml` | Punto de entrada: barra, lista de paneles y órdenes `qs ipc` |
+| `theme/` | `Theme` (colores, letra, medidas) e `Icons` (iconos por nombre) |
+| `components/` | Piezas compartidas: `Label`, `Icon`, `Card`, `Clickable`, `IconButton`, `BarButton`, `Slider`, `Meter`, `Tooltip`, `Popout`, `Panel` |
+| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `Notifs` |
+| `bar/` | La isla y sus módulos |
+| `session/` | Menú de apagado. Sirve de ejemplo de panel |
+
+## Agregar un panel
+
+1. Crear `mipanel/MiPanel.qml`:
+
+        import QtQuick
+        import qs.theme
+        import qs.components
+        import qs.services
+
+        Panel {
+            name: "mipanel"
+            Column {
+                focus: true
+                Label { text: "Hola" }
+            }
+        }
+
+2. En `shell.qml`, agregar `import qs.mipanel` y `MiPanel {}` junto a `SessionPanel {}`.
+3. Se abre con `Panels.toggle("mipanel")` o `qs -c draqos ipc call panel toggle mipanel`. Un atajo en `hyprland.lua`:
+
+        hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle mipanel"))
+
+`Panel` ya pone el fondo oscurecido, la tarjeta, la animación, Escape y cerrar al pulsar fuera. El contenido solo existe mientras está abierto, así que lo que deba durar va en un servicio.
+
+Una ventana que siempre se ve, como el dock, no usa `Panel`: es un `PanelWindow` dentro de un `Variants`, igual que `bar/Bar.qml`.
+
+### Nombres reservados
+
+La barra ya tiene botones para estos paneles. Al registrarse el panel, el botón lo usa sin tocar la barra.
+
+| Nombre | Botón | Mientras no existe |
+| :--- | :--- | :--- |
+| `controlcenter` | Centro de control y red | Atenuado; la red abre `nmtui` |
+| `launcher` | Buscador | Abre fuzzel |
+| `notifications` | Campana | Usa mako |
+| `sysinfo` | Aviso de actualizaciones | El aviso está oculto |
+
+## Agregar un módulo a la barra
+
+Crear `bar/modules/MiModulo.qml` con un `BarButton` y poner `"MiModulo"` en la lista `barra` de `config.json`. Propiedades que la barra entiende: `shown` (`false` lo oculta) y `screen` (si se declara, recibe la pantalla).
+
+Los avisos que ya esperan datos: `Updates.pacman` y `Updates.aur` (el aviso aparece si suman más de 0), `Notifs.unread` y `Notifs.silenced`.
+
+## Colores
+
+Ningún archivo fuera de `theme/` lleva colores escritos: todos usan `Theme.primary`, `Theme.surface`, etc. Los valores por defecto son la paleta de `themes/palette.md`.
+
+Si existe `~/.local/state/draqos/colors.json`, manda sobre ella. Está fuera de `~/.config` para que los colores generados no ensucien este repo. Claves, todas opcionales y en `#RRGGBB` o `#AARRGGBB`:
+
+    background surface surfaceHigh outline
+    text textStrong textMuted primary onPrimary
+    red yellow green blue pink
+
+Se recarga al cambiar el archivo, o con `qs -c draqos ipc call theme reload`.
+
+## Si algo falla
+
+`qs -c draqos log` muestra los mensajes. Para ver los errores en vivo: `qs -c draqos kill` y luego `qs -c draqos` en kitty.
