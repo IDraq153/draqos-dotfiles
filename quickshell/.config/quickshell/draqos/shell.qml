@@ -13,6 +13,7 @@ import qs.session
 import qs.launcher
 import qs.sysinfo
 import qs.wallpapers
+import qs.lienzo
 import qs.controlcenter
 import qs.notifications
 
@@ -36,6 +37,9 @@ ShellRoot {
     WallpaperPanel {}
     ControlCenter {}
     NotificationsPanel {}
+
+    // Las ventanas vistas de lejos (hypr/.config/hypr/lienzo.lua)
+    Lienzo {}
 
     // Avisos que aparecen arriba a la derecha
     NotificationPopups {}
