@@ -55,6 +55,7 @@ pipewire
 pipewire-alsa
 pipewire-pulse
 pkgconf
+playerctl
 podman
 quickshell
 radare2

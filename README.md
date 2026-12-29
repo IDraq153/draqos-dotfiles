@@ -1,22 +1,58 @@
 # DraqOS dotfiles
 
-Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpaper pixel art, barra Waybar central. Cada carpeta de configuración es un paquete de GNU Stow.
+Escritorio Hyprland sobre Arch Linux instalado a mano: barra, dock, lanzador y paneles propios hechos con Quickshell, al estilo de Monolith, con los colores sacados del fondo de pantalla. Cada carpeta de configuración es un paquete de GNU Stow: los archivos viven aquí y `~/.config` solo tiene enlaces.
 
-## Contenido
+## Qué hace cada parte
 
-- hypr: hyprland.lua, hyprlock.conf y hypridle.conf
-- quickshell: barra y paneles propios (guía en docs/escritorio-quickshell.md)
-- waybar, kitty, fuzzel, mako, fastfetch: configuración de cada programa
-- bash: prompt de dos colores y fastfetch al abrir kitty
-- themes/palette.md: paleta (solo documentación, no se enlaza)
-- wallpapers: fondo de escritorio, de login y de bloqueo
-- system: copias de archivos de /etc (no se enlazan con Stow, se copian con sudo)
+### El escritorio (paquete `quickshell`)
+
+| Parte | Qué es | Se abre con |
+| :--- | :--- | :--- |
+| Barra | Isla arriba: reloj, clima, espacios, música, bandeja, CPU y RAM, avisos, red, volumen, batería y apagado | Siempre visible |
+| Dock | Apps fijadas y abiertas | Siempre visible |
+| Lanzador | Busca apps, comandos, emojis y archivos | Super + Espacio |
+| Centro de control | Wi-Fi, Bluetooth, no molestar, volumen, brillo, música y monitor | Super + C |
+| Notificaciones | Avisos arriba a la derecha y la lista de los pendientes | Super + N |
+| Fondos | Elige el fondo y saca de él los colores | Super + W |
+| Mi equipo | Sistema, actualizaciones de pacman y AUR, noticias de Arch y limpieza | Super + I |
+
+Mi equipo nunca actualiza solo: "Actualizar" abre kitty para que veas el proceso y escribas tu contraseña.
+
+También trae tres órdenes en `~/.local/bin`: `draqos-barra` (cambia entre Quickshell y Waybar), `draqos-fondo` (fondo y colores) y `draqos-mantenimiento` (actualizar y limpiar).
+
+Los ajustes diarios (dock, clima, módulos de la barra) están en `quickshell/.config/quickshell/draqos/config.json`. La guía completa es [docs/escritorio-quickshell.md](docs/escritorio-quickshell.md).
+
+### Los demás paquetes de Stow
+
+| Paquete | Qué configura |
+| :--- | :--- |
+| `hypr` | Hyprland (`hyprland.lua`: ventanas, atajos y arranque), bloqueo (`hyprlock.conf`) e inactividad (`hypridle.conf`: bloquea a los 10 minutos) |
+| `matugen` | Plantillas que convierten el fondo en colores para Quickshell, kitty y hyprlock |
+| `kitty` | Terminal translúcida |
+| `fastfetch` | Datos del sistema con el gato y la luna |
+| `bash` | Prompt de dos colores y fastfetch al abrir kitty |
+| `nvim` | Neovim (atajos al final) |
+| `waybar`, `mako` | Barra y notificaciones de respaldo |
+| `fuzzel` | Lanzador sencillo (Super + R) y respaldo del nuevo |
+
+### Lo que no se enlaza
+
+| Carpeta | Contenido |
+| :--- | :--- |
+| `wallpapers/` | Fondo de escritorio, de login y de bloqueo |
+| `themes/palette.md` | La paleta DraqOS, la que se usa cuando no hay colores del fondo |
+| `system/etc/` | Copias de `/etc`: greetd (login), grub, cortafuegos (nftables), auditoría (audit) y bloqueo de protocolos (modprobe.d). Se copian con sudo |
+| `system/pkglist*.txt` | Paquetes instalados, oficiales y del AUR |
+| `containers/` | Contenedor de Volatility |
+| `docs/` | Guía del escritorio y [errores y soluciones](docs/errores-y-soluciones.md) |
+
+Los colores generados, el fondo elegido y el historial del lanzador se guardan en `~/.local/state/draqos/`, fuera de este repo.
 
 ## Reinstalación (sobre un Arch ya instalado, usuario draq)
 
 1. Paquetes oficiales (mesa y vulkan-radeon son para la GPU AMD de esta laptop):
 
-        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd ttf-iosevka-nerd noto-fonts-emoji fd quickshell xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
+        sudo pacman -S --needed hyprland hyprlock hypridle hyprpolkitagent hyprshutdown waybar kitty fuzzel mako fastfetch swaybg thunar firefox grim slurp wl-clipboard brightnessctl greetd stow git ttf-jetbrains-mono-nerd ttf-iosevka-nerd noto-fonts-emoji fd quickshell matugen pacman-contrib playerctl bluez bluez-utils xdg-desktop-portal-hyprland xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber rtkit networkmanager mesa vulkan-radeon
 
 2. hyprexpose (AUR; revisar el PKGBUILD antes de compilar):
 
@@ -26,7 +62,7 @@ Escritorio Hyprland sobre Arch Linux instalado a mano. Tema gris oscuro, wallpap
 3. Dotfiles:
 
         git clone git@github.com:IDraq153/draqos-dotfiles.git ~/draqos-dotfiles
-        cd ~/draqos-dotfiles && mkdir -p ~/.local/bin && stow hypr quickshell waybar kitty fuzzel mako fastfetch bash
+        cd ~/draqos-dotfiles && mkdir -p ~/.local/bin && stow hypr quickshell matugen waybar kitty fuzzel mako fastfetch bash
         echo '[ -f ~/.config/draqos/bashrc ] && . ~/.config/draqos/bashrc' >> ~/.bashrc
 
    Si en el destino ya existe un archivo real, Stow se detiene sin borrar nada: muévelo y repite.
@@ -46,18 +82,38 @@ greetd abre start-hyprland al arrancar y al cerrar sesion, y hyprlock pide la co
 ## Atajos propios (el resto esta en hyprland.lua)
 
 - Super + Espacio: lanzador de apps, comandos, emojis y archivos
+- Super + R: fuzzel
+- Super + Q: kitty
+- Super + X: cerrar la ventana
 - Super + T: Firefox
 - Super + O: captura de una zona, guardada en ~/Capturas y copiada al portapapeles
 - Super + Tab: vista general de espacios de trabajo (hyprexpose)
 - Super + L: bloquear
-- Super + C: centro de control (con Quickshell)
+- Super + C: centro de control
 - Super + N: notificaciones
+- Super + W: fondos y colores
+- Super + I: Mi equipo
 - Super + Shift + flechas: mover la ventana
 - Alt + Tab: siguiente ventana
 
+## Volver atrás
+
+Solo a la barra de antes, en una terminal del escritorio (no por SSH):
+
+    draqos-barra waybar          # vuelve Waybar, con mako y fuzzel
+    draqos-barra quickshell      # vuelve el escritorio nuevo
+
+Si `draqos-barra` no se encuentra, usa `~/.local/bin/draqos-barra`. El cambio se recuerda, y si Quickshell no arranca al iniciar sesión, Waybar entra sola.
+
+Si el escritorio no responde: Ctrl + Alt + F2, iniciar sesión y
+
+    mkdir -p ~/.local/state/draqos && echo waybar > ~/.local/state/draqos/barra
+
+Los demás errores conocidos están en [docs/errores-y-soluciones.md](docs/errores-y-soluciones.md).
+
 ## Recargar sin reiniciar
 
-Hyprland y Quickshell recargan solos al guardar. Cambiar de barra: draqos-barra waybar o draqos-barra quickshell. Waybar: pkill -SIGUSR2 waybar. Mako: makoctl reload. Kitty: Ctrl + Shift + F5.
+Hyprland y Quickshell recargan solos al guardar. Waybar: pkill -SIGUSR2 waybar. Mako: makoctl reload. Kitty: Ctrl + Shift + F5.
 
 ## Neovim (paquete nvim)
 

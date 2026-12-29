@@ -52,14 +52,16 @@ Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), cl
 | `shell.qml` | Punto de entrada: barra, lista de paneles y órdenes `qs ipc` |
 | `theme/` | `Theme` (colores, letra, medidas) e `Icons` (iconos por nombre) |
 | `components/` | Piezas compartidas: `Label`, `Icon`, `Card`, `Clickable`, `IconButton`, `BarButton`, `Slider`, `Meter`, `Tooltip`, `Popout`, `Panel` |
-| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `News`, `Machine`, `Notifs` |
-| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `Notifs`, `Awake` |
+| `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `News`, `Machine`, `Notifs`, `Awake` |
 | `bar/` | La isla y sus módulos |
 | `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
 | `sysinfo/` | Panel "Mi equipo" |
 | `wallpapers/` | Selector de fondos (Super + W) |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
 | `launcher/` | El lanzador: `Launcher` (panel), `ResultRow`, `FileSearch` (fd), `LauncherData` (usos y listas), `search.js` (orden de resultados), `abrir.sh` y `emojis.json` |
+| `controlcenter/` | Centro de control: `Tile` (control rápido), páginas de Wi-Fi y Bluetooth, `Monitor` |
+| `notifications/` | Avisos arriba a la derecha y panel con la lista |
+| `scripts/` | `sensores.sh`: GPU y temperaturas |
 
 ## Lanzador
 
@@ -96,9 +98,6 @@ Nada se actualiza ni se borra solo:
 Las mismas acciones desde una terminal: `~/.local/bin/draqos-mantenimiento actualizar | limpiar | buscar | estado`.
 
 La GPU NVIDIA solo se muestra como dormida o activa: leer sus sensores la despertaría.
-| `controlcenter/` | Centro de control: `Tile` (control rápido), páginas de Wi-Fi y Bluetooth, `Monitor` |
-| `notifications/` | Avisos arriba a la derecha y panel con la lista |
-| `scripts/` | `sensores.sh`: GPU y temperaturas |
 
 ## Centro de control (Super + C)
 
@@ -147,16 +146,18 @@ Solo un programa puede mostrar notificaciones, así que `draqos-barra` cierra ma
 
 Una ventana que siempre se ve, como el dock, no usa `Panel`: es un `PanelWindow` dentro de un `Variants`, igual que `bar/Bar.qml`.
 
-### Nombres reservados
+### Paneles que ya existen
 
-La barra ya tiene botones para estos paneles. Al registrarse el panel, el botón lo usa sin tocar la barra.
-
-| Nombre | Botón | Mientras no existe |
+| Nombre | Atajo | Botón de la barra |
 | :--- | :--- | :--- |
-| `controlcenter` | Centro de control y red | Atenuado; la red abre `nmtui` |
-| `launcher` | Buscador | Ya existe: abre el lanzador |
-| `notifications` | Campana | Usa mako |
-| `sysinfo` | Aviso de actualizaciones | Ya existe: "Mi equipo" |
+| `launcher` | Super + Espacio | Buscador |
+| `controlcenter` | Super + C | Centro de control y red |
+| `notifications` | Super + N | Campana |
+| `sysinfo` | Super + I | Aviso de actualizaciones |
+| `wallpapers` | Super + W | |
+| `session` | | Apagado |
+
+Solo hay uno abierto a la vez: abrir otro cierra el anterior.
 
 ## Agregar un módulo a la barra
 
@@ -211,6 +212,8 @@ Para volver a las ventanas de antes, en `hyprland.lua`: `border_size = 0`, `roun
 ## Qué está comprobado
 
 Sin GPU, con Quickshell 0.3.2 sobre sway y con red, música, bandeja, batería, clima y audio simulados: barra, desplegables, menús, panel de sesión, colores desde `colors.json` y el cambio a Waybar y de vuelta. `hyprland.lua` pasa `Hyprland --verify-config` 0.57.2.
+
+Con todas las partes juntas, del mismo modo: solo queda un panel abierto a la vez, los colores del fondo llegan a la barra, el dock y los paneles, `notify-send` sale en Quickshell, y `draqos-barra` cambia de Quickshell con sus avisos a Waybar con mako, y de vuelta.
 
 Falta verlo en la laptop: cerrar un desplegable al pulsar fuera (usa una función propia de Hyprland), los espacios de trabajo reales, el wifi real, el brillo y varias pantallas.
 

@@ -26,12 +26,12 @@ Singleton {
         humidity: 0xf058e, wind: 0xf059d,
         // Mi equipo
         refresh: 0xf0450, broom: 0xf00e2, news: 0xf0395, alert: 0xf0026, openLink: 0xf03cc,
-        gpu: 0xf08ae, package: 0xf03d6, arch: 0xf303
+        gpu: 0xf08ae, package: 0xf03d6, arch: 0xf303,
 
         // Centro de control y notificaciones
         bluetooth: 0xf00af, bluetoothOff: 0xf00b2, bluetoothOn: 0xf00b1,
         microphone: 0xf036c, microphoneOff: 0xf036d, coffee: 0xf0176, coffeeOff: 0xf0faa,
-        screenshot: 0xf0e51, gpu: 0xf08ae, alert: 0xf0028, trash: 0xf0a7a, key: 0xf0306, eye: 0xf0208, eyeOff: 0xf0209,
+        screenshot: 0xf0e51, trash: 0xf0a7a, key: 0xf0306, eye: 0xf0208, eyeOff: 0xf0209,
         headphones: 0xf02cb, mouse: 0xf037d, keyboard: 0xf030c, phone: 0xf011c, gamepad: 0xf0297
     })
     function get(name) {
