@@ -49,7 +49,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("mako")
   hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
   hl.exec_cmd("hypridle")
-  hl.exec_cmd("swaybg -i /home/draq/draqos-dotfiles/wallpapers/ciudad-pixel.jpg -m fill")
+  -- El ultimo fondo elegido con Super + W, o el de siempre si falta el guion
+  hl.exec_cmd("$HOME/.local/bin/draqos-fondo iniciar || pgrep -x swaybg || swaybg -i $HOME/draqos-dotfiles/wallpapers/ciudad-pixel.jpg -m fill")
   hl.exec_cmd("hyprexpose --allow-mouse")
 end)
 
@@ -86,17 +87,27 @@ hl.env("HYPRCURSOR_SIZE", "24")
 ---- LOOK AND FEEL ----
 -----------------------
 
+-- Colores generados del fondo (draqos-fondo). Si faltan o estan mal, los de siempre
+local function generatedColor(name, fallback)
+    local state = os.getenv("XDG_STATE_HOME") or ((os.getenv("HOME") or "") .. "/.local/state")
+    local file = io.open(state .. "/draqos/colors.json", "r")
+    if not file then return fallback end
+    local text = file:read("*a") or ""
+    file:close()
+    return text:match('"' .. name .. '"%s*:%s*"#(%x%x%x%x%x%x)"') or fallback
+end
+
 -- Refer to https://wiki.hypr.land/configuring/core/config-options/
 hl.config({
     general = {
         gaps_in  = 6,
         gaps_out = 14,
 
-        border_size = 0,
+        border_size = 2,
 
         col = {
-            active_border   = "rgba(A78BFAff)",
-            inactive_border = "rgba(2E3170ff)",
+            active_border   = "rgba(" .. generatedColor("primary", "E67E80") .. "ff)",
+            inactive_border = "rgba(" .. generatedColor("outline", "4A5056") .. "99)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -109,7 +120,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 12,
+        rounding       = 16,
         rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
@@ -117,16 +128,16 @@ hl.config({
         inactive_opacity = 0.92,
 
         shadow = {
-            enabled      = false,
-            range        = 4,
+            enabled      = true,
+            range        = 18,
             render_power = 3,
-            color        = 0xee1a1a1a,
+            color        = 0x66000000,
         },
 
         blur = {
-            enabled   = false,
-            size      = 3,
-            passes    = 1,
+            enabled   = true,
+            size      = 6,
+            passes    = 2,
             vibrancy  = 0.1696,
         },
     },
@@ -381,3 +392,4 @@ hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle wallpapers"))

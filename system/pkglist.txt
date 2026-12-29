@@ -37,6 +37,7 @@ linux
 linux-firmware
 lynis
 mako
+matugen
 mesa
 nano
 neovim

@@ -1,0 +1,120 @@
+#!/bin/sh
+# Fondo de pantalla y colores del escritorio, sin cerrar la sesion.
+#   draqos-fondo poner IMAGEN     cambia el fondo y, si estan activos, los colores
+#   draqos-fondo colores si|no    colores del fondo, o la paleta DraqOS de siempre
+#   draqos-fondo iniciar          pone el ultimo fondo (lo usa hyprland.lua)
+#   draqos-fondo estado           imagen, colores y si matugen esta instalado
+estado="${XDG_STATE_HOME:-$HOME/.local/state}/draqos"
+fondo="$estado/fondo"
+# El guion vive en el repo (Stow lo enlaza), asi que de ahi sale el fondo original
+original="$(dirname "$(readlink -f "$0")")/../../../wallpapers/ciudad-pixel.jpg"
+
+con_colores() { [ "$(cat "$estado/colores" 2>/dev/null)" != no ]; }
+
+mostrar() {
+    [ -n "$WAYLAND_DISPLAY" ] || return 0
+    antes=$(pgrep -u "$(id -u)" -x swaybg)
+    setsid swaybg -i "$fondo" -m fill >/dev/null 2>"$estado/swaybg.log" 9>&- &
+    nuevo=$!
+    sleep 0.6
+    # El anterior se quita solo si el nuevo sirve: asi nunca queda sin fondo. Con una
+    # imagen danada swaybg sigue vivo y pinta negro, por eso se mira su mensaje
+    if ! kill -0 "$nuevo" 2>/dev/null || grep -q "Failed to load" "$estado/swaybg.log"; then
+        kill "$nuevo" 2>/dev/null
+        echo "swaybg no pudo mostrar la imagen" >&2
+        return 1
+    fi
+    [ -z "$antes" ] || kill $antes 2>/dev/null
+    return 0
+}
+
+avisar() {
+    # Quickshell vigila colors.json por su cuenta; hyprlock lo lee al bloquear
+    pkill -u "$(id -u)" -USR1 -x kitty
+    if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then hyprctl reload >/dev/null 2>&1; fi
+    return 0
+}
+
+quitar_colores() {
+    rm -f "$estado/colors.json" "$estado/kitty.conf"
+    printf '$fondo = %s\n' "$fondo" > "$estado/hyprlock.tmp" &&
+        mv "$estado/hyprlock.tmp" "$estado/hyprlock.conf"
+}
+
+generar() {
+    if ! command -v matugen >/dev/null; then
+        echo "Falta matugen: se cambia el fondo, pero no los colores" >&2
+        return 1
+    fi
+    nuevo_dir="$HOME/.local/state/draqos/nuevo"   # la ruta de matugen/config.toml
+    rm -rf "$nuevo_dir"; mkdir -p "$nuevo_dir"
+    matugen image "$fondo" --mode dark --source-color-index 0 --quiet </dev/null >/dev/null 2>&1
+    # Solo se usan si salieron completos; si no, se quedan los que habia
+    if [ "$(grep -cE '"#[0-9a-fA-F]{6}"' "$nuevo_dir/colors.json" 2>/dev/null)" != 14 ] ||
+       [ "$(grep -cE '^\$[a-zA-Z]+ = rgba\([0-9a-fA-F]{8}\)$' "$nuevo_dir/hyprlock.conf" 2>/dev/null)" != 10 ] ||
+       [ "$(grep -cE ' #[0-9a-fA-F]{6}$' "$nuevo_dir/kitty.conf" 2>/dev/null)" != 23 ]; then
+        rm -rf "$nuevo_dir"
+        echo "matugen no pudo sacar los colores de esta imagen; se quedan los anteriores" >&2
+        return 1
+    fi
+    printf '$fondo = %s\n' "$fondo" >> "$nuevo_dir/hyprlock.conf"
+    mv "$nuevo_dir/colors.json" "$nuevo_dir/kitty.conf" "$nuevo_dir/hyprlock.conf" "$estado/"
+    rmdir "$nuevo_dir"
+}
+
+enlazar() {
+    ln -sfn "$1" "$estado/fondo.tmp" && mv -T "$estado/fondo.tmp" "$fondo"
+}
+
+mkdir -p "$estado" || exit 1
+# De uno en uno: si se eligen varios fondos seguidos, gana el ultimo
+exec 9>"$estado/fondo.lock"
+[ "$1" = estado ] || flock 9
+
+case "$1" in
+    poner)
+        imagen=$(readlink -f -- "$2")
+        if [ ! -f "$imagen" ] || [ ! -r "$imagen" ]; then
+            echo "No se puede leer la imagen: $2" >&2
+            exit 1
+        fi
+        anterior=$(readlink "$fondo")
+        enlazar "$imagen"
+        if ! mostrar; then
+            [ -z "$anterior" ] || enlazar "$anterior"
+            exit 1
+        fi
+        fallo=0
+        if con_colores; then generar || fallo=1; fi
+        [ -f "$estado/hyprlock.conf" ] || quitar_colores
+        avisar
+        exit $fallo
+        ;;
+    colores)
+        case "$2" in si|no) ;; *) echo "Usa: draqos-fondo colores si|no" >&2; exit 2 ;; esac
+        [ -f "$fondo" ] || enlazar "$(readlink -f "$original")"
+        fallo=0
+        if [ "$2" = si ]; then generar || fallo=1; else quitar_colores; fi
+        [ "$fallo" = 1 ] || echo "$2" > "$estado/colores"
+        avisar
+        exit $fallo
+        ;;
+    iniciar)
+        # Primera vez, o la imagen elegida ya no existe
+        if [ ! -f "$fondo" ]; then
+            enlazar "$(readlink -f "$original")"
+            rm -f "$estado/colors.json"
+        fi
+        mostrar
+        salida=$?
+        if con_colores && [ ! -f "$estado/colors.json" ] && generar; then avisar; fi
+        [ -f "$estado/hyprlock.conf" ] || quitar_colores
+        exit $salida
+        ;;
+    estado)
+        readlink "$fondo" || echo
+        if con_colores; then echo si; else echo no; fi
+        if command -v matugen >/dev/null; then echo si; else echo no; fi
+        ;;
+    *) sed -n '2,6p' "$0"; exit 2 ;;
+esac

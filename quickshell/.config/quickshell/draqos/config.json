@@ -6,6 +6,9 @@
     "activo": true,
     "ciudad": ""
   },
+  "fondos": {
+    "carpetas": ["~/draqos-dotfiles/wallpapers", "~/Imágenes/Fondos", "~/Pictures/Wallpapers"]
+  },
   "barra": [
     "ControlCenter",
     "Search",

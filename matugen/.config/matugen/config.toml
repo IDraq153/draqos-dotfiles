@@ -1,0 +1,27 @@
+# Colores generados del fondo. Lo ejecuta draqos-fondo, que revisa lo que sale de
+# aqui antes de ponerlo en ~/.local/state/draqos. Por eso se escribe en "nuevo".
+
+[config]
+version_check = false
+
+# Colores con significado: se acercan un poco al tono del fondo, pero el rojo
+# sigue siendo rojo. Parten de la paleta de themes/palette.md
+[config.custom_colors]
+rojo = { color = "#E67E80", blend = true }
+amarillo = { color = "#DBBC7F", blend = true }
+verde = { color = "#A7C080", blend = true }
+azul = { color = "#7FBBB3", blend = true }
+rosa = { color = "#D699B6", blend = true }
+cian = { color = "#83C092", blend = true }
+
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/colors.json"
+output_path = "~/.local/state/draqos/nuevo/colors.json"
+
+[templates.kitty]
+input_path = "~/.config/matugen/templates/kitty.conf"
+output_path = "~/.local/state/draqos/nuevo/kitty.conf"
+
+[templates.hyprlock]
+input_path = "~/.config/matugen/templates/hyprlock.conf"
+output_path = "~/.local/state/draqos/nuevo/hyprlock.conf"
