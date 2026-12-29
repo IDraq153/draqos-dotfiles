@@ -108,6 +108,19 @@ end
 
 local stillRule   -- regla que quita la animacion mientras se arrastra
 local pan         -- arrastre en curso
+local peeking     -- ventanas asomadas por M.peek, con su sitio
+
+-- Lo que se mueva ahora llega de golpe, sin animacion. La regla se quita un poco
+-- despues: Hyprland la mira en cada fotograma, no al mover
+local stillTurn = 0
+local function still()
+    stillTurn = stillTurn + 1
+    local turn = stillTurn
+    stillRule:set_enabled(true)
+    hl.timer(function()
+        if turn == stillTurn and not peeking and not (pan and pan.moving) then stillRule:set_enabled(false) end
+    end, { timeout = 60, type = "oneshot" })
+end
 
 local function shift(windows, dx, dy)
     if dx == 0 and dy == 0 then return end
@@ -116,14 +129,20 @@ local function shift(windows, dx, dy)
     end
 end
 
-local peeking    -- ventanas asomadas por M.peek, con su sitio
 local function endPeek()
     if not peeking then return end
+    still()
     for _, p in ipairs(peeking) do
         if p.window.mapped then run(hl.dsp.window.move({ x = p.x, y = p.y, window = p.window })) end
     end
     peeking = nil
-    stillRule:set_enabled(false)
+end
+
+local spots = {}   -- sitio en el lienzo de cada ventana maximizada, por direccion
+
+local function maximize(window)
+    spots[window.address] = boxOf(window)
+    run(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = window }))
 end
 
 -- Devuelve la ventana maximizada a su tamano y su sitio en el lienzo
@@ -139,8 +158,9 @@ local function endPan()
     endPeek()
     if not pan then return end
     if pan.timer then pan.timer:set_enabled(false) end
-    if pan.moving then stillRule:set_enabled(false) end
+    local moving = pan.moving
     pan = nil
+    if moving then still() end
 end
 
 -- Mueve la vista con decimales: lo que no llega a un pixel queda para el proximo paso
@@ -216,15 +236,16 @@ local function center(window)
         round(view.x + (view.w - box.w) / 2 - box.x), round(view.y + (view.h - box.h) / 2 - box.y))
 end
 
--- Elegir una ventana (dock, Alt + Tab, vista alejada): la vista va a ella y se
--- maximiza. La que estuviera maximizada vuelve a su sitio.
+-- La vista va a una ventana y la maximiza. La que lo estuviera vuelve a su sitio.
+local flying   -- viaje en curso: { target = direccion }
+local fly, travellers
 local function open(window)
     if not window or not window.workspace then return end
     endPan()
     restore(window.workspace, window)
     if not window.floating or window.pinned or (window.fullscreen or 0) ~= 0 then return end
     center(window)
-    run(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = window }))
+    maximize(window)
 end
 
 -- Hueco libre cerca de la vista y tambien del centro del grupo, para que crezca
@@ -364,6 +385,85 @@ local function onClose()
     end, { timeout = 80, type = "oneshot" })
 end
 
+---------------------------------
+-- Viajar (con lienzo/Lienzo.qml) --
+---------------------------------
+
+-- Hyprland mueve cada ventana por su cuenta y no puede alejarse. El viaje lo pinta
+-- Quickshell: tapa las ventanas con sus miniaturas y mueve una sola camara, y
+-- mientras tanto aqui se coloca todo debajo, de golpe.
+
+-- Las que se ven en el viaje: las del lienzo y la maximizada
+function travellers(workspace)
+    local list = canvasWindows(workspace)
+    local full = workspace and workspace.has_fullscreen and workspace.fullscreen_window
+    if full and full.fullscreen == 1 and full.floating and not full.pinned then list[#list + 1] = full end
+    return list
+end
+
+local function tell(text) run(hl.dsp.event("lienzo " .. text)) end
+
+local function isCovered() return #(hl.get_layers({ namespace = "draqos-lienzo" }) or {}) > 0 end
+
+-- Manda a Quickshell donde esta cada ventana y que hacer
+local function send(message)
+    endPan()
+    local monitor = hl.get_active_monitor()
+    local workspace = visibleWorkspace(monitor)
+    if not workspace then return end
+    tell("clear")
+    local v = viewOf(monitor)
+    tell(string.format("area %d %d %d %d", v.x, v.y, v.w, v.h))
+    for _, w in ipairs(travellers(workspace)) do
+        local full = w.fullscreen == 1
+        if full and not spots[w.address] then
+            still()
+            restore(workspace)
+            full = false
+        end
+        local b = full and spots[w.address] or boxOf(w)
+        tell(string.format("win %s %d %d %d %d %d %d", w.address, b.x, b.y, b.w, b.h, full and 1 or 0, w.focus_history_id))
+    end
+    tell(message)
+    M.peek()
+    -- Si Quickshell no llega a abrir nada, no esperarle siempre
+    hl.timer(function() if flying and not isCovered() then flying = nil end end, { timeout = 1500, type = "oneshot" })
+end
+
+function fly(window)
+    if not window.workspace then return end
+    local here = visibleWorkspace(hl.get_active_monitor())
+    local shell = #(hl.get_layers({ namespace = "draqos-bar" }) or {}) > 0
+    if not shell or not here or window.workspace ~= here or not window.floating or window.pinned or (window.fullscreen or 0) == 2 then
+        run(hl.dsp.focus({ window = window }))
+        open(window)
+    elseif flying then
+        flying.target = window.address
+        tell("fly " .. window.address)
+    elseif window.fullscreen ~= 1 then
+        flying = { target = window.address }
+        send("travel " .. window.address)
+    end
+end
+
+-- Vista alejada
+function M.overview(toggle)
+    if flying then
+        if toggle then tell("back") end
+        return
+    end
+    flying = {}
+    send("overview")
+end
+function M.landed() flying = nil end
+
+-- Ordenar desde la vista alejada, y contarle donde quedo cada una
+function M.arrange()
+    still()
+    M.tidy()
+    hl.timer(function() send("overview") end, { timeout = 80, type = "oneshot" })
+end
+
 ---------------------
 -- Ordenes (atajos) --
 ---------------------
@@ -388,27 +488,42 @@ local function neighbor(dirX, dirY)
     return best
 end
 
--- Con una maximizada, la siguiente tambien se maximiza
+-- Con una maximizada, la vista viaja a la siguiente y tambien la maximiza
 function M.focus(dirX, dirY)
     local from = hl.get_active_window()
-    local full = from and from.fullscreen == 1
-    if full then restore(from.workspace) end
+    if from and from.fullscreen == 1 and spots[from.address] then
+        local to = neighbor(dirX, dirY)
+        if to then fly(to) end
+        return
+    end
     local to = neighbor(dirX, dirY)
     if to then run(hl.dsp.focus({ window = to })) end
-    if full then open(to or from) end
 end
 
-function M.cycle()
-    local from = hl.get_active_window()
-    if from then restore(from.workspace) end
-    run(hl.dsp.window.cycle_next())
-    M.pick()
+-- Alt + Tab: a la siguiente en el orden en que se abrieron. Pulsado otra vez a
+-- mitad de camino, el viaje sigue hacia la que toca
+function M.cycle(step)
+    local workspace = visibleWorkspace(hl.get_active_monitor())
+    local list = travellers(workspace)
+    if #list == 0 then return end
+    table.sort(list, function(a, b) return tonumber(a.stable_id, 16) < tonumber(b.stable_id, 16) end)
+    local active = hl.get_active_window()
+    local current = flying and flying.target or (active and active.address)
+    local at = 0
+    for i, w in ipairs(list) do if w.address == current then at = i end end
+    fly(list[(at - 1 + step) % #list + 1])
 end
 
--- Maximiza la enfocada; la usa el dock tras darle el foco. Espera a que llegue
-function M.pick()
-    if not M.active then return end
-    hl.timer(function() open(hl.get_active_window()) end, { timeout = 20, type = "oneshot" })
+-- Elegida en el dock
+function M.choose(address)
+    local window = hl.get_window("address:" .. address)
+    if window and M.active then fly(window) elseif window then run(hl.dsp.focus({ window = window })) end
+end
+
+function M.maximize()
+    local window = hl.get_active_window()
+    if not window then return end
+    if window.fullscreen == 1 then restore(window.workspace) elseif window.floating and not window.pinned then maximize(window) end
 end
 
 function M.nudge(dirX, dirY)
@@ -422,6 +537,7 @@ end
 -- Junta todas las ventanas alrededor de la enfocada, en todas las direcciones
 function M.tidy()
     endPan()
+    restore(visibleWorkspace(hl.get_active_monitor()))
     local active  = hl.get_active_window()
     local monitor = hl.get_active_monitor()
     local windows = canvasWindows(visibleWorkspace(monitor))
@@ -449,11 +565,11 @@ function M.peek()
     end
     if #list == 0 then return end
     peeking = list
-    stillRule:set_enabled(true)
+    still()
     for _, p in ipairs(list) do
         run(hl.dsp.window.move({ x = math.floor(screen.x + screen.w) - 1, y = math.floor(screen.y + screen.h) - 1, window = p.window }))
     end
-    hl.timer(function() if peeking == list then endPeek() end end, { timeout = 300, type = "oneshot" })
+    hl.timer(function() if peeking == list then endPeek() end end, { timeout = 400, type = "oneshot" })
 end
 
 -- Las que usa la vista alejada de Quickshell. "x" y "y" son el punto del lienzo
@@ -462,32 +578,60 @@ function M.view(x, y)
     local monitor = hl.get_active_monitor()
     if not monitor then return end
     endPan()
+    still()
+    restore(visibleWorkspace(monitor))
     local view = viewOf(monitor)
     shift(canvasWindows(visibleWorkspace(monitor)), round(view.x + view.w / 2 - x), round(view.y + view.h / 2 - y))
 end
 
-function M.go(address)
-    local window = hl.get_window("address:" .. address)
-    if not window or not window.monitor then return end
-    open(window)
-    -- Si el mouse quedara sobre otra, al cerrarse la vista alejada tomaria el foco
-    -- y se pondria encima de la maximizada
-    local view = viewOf(window.monitor)
-    run(hl.dsp.cursor.move({ x = round(view.x + view.w / 2), y = round(view.y + view.h / 2) }))
-end
+local wanted        -- a la que falta darle el foco, ver focusOn
 
--- Al abrir la vista alejada
-function M.restore() restore(visibleWorkspace(hl.get_active_monitor())) end
-
-function M.focusOn(address)
+local function raise(address)
     local window = hl.get_window("address:" .. address)
     if not window then return end
     run(hl.dsp.focus({ window = window }))
     run(hl.dsp.window.alter_zorder({ mode = "top", window = window }))
 end
 
+function M.go(address)
+    local window = hl.get_window("address:" .. address)
+    if not window or not window.monitor then return end
+    wanted = nil
+    still()
+    open(window)
+    -- Si el mouse quedara sobre otra, al terminar el viaje tomaria el foco y se
+    -- pondria encima de la maximizada
+    local view = viewOf(window.monitor)
+    run(hl.dsp.cursor.move({ x = round(view.x + view.w / 2), y = round(view.y + view.h / 2) }))
+    raise(address)
+end
+
+function M.restore()
+    still()
+    restore(visibleWorkspace(hl.get_active_monitor()))
+end
+
+-- Mientras la vista alejada siga en pantalla, Hyprland le deja el teclado a ella y al
+-- cerrarse lo devuelve a la ventana de antes: hay que esperar a que se vaya
+function M.focusOn(address)
+    wanted = address
+    local turns = 0
+    local function try()
+        if wanted ~= address then return end
+        turns = turns + 1
+        if isCovered() and turns < 25 then
+            hl.timer(try, { timeout = 20, type = "oneshot" })
+            return
+        end
+        wanted = nil
+        raise(address)
+    end
+    try()
+end
+
 function M.put(address, x, y)
     endPeek()
+    still()
     local window = hl.get_window("address:" .. address)
     if window and window.floating then run(hl.dsp.window.move({ x = round(x), y = round(y), window = window })) end
 end
@@ -535,8 +679,11 @@ end
 -----------------
 
 -- Alejarse; sin Quickshell queda la vista general de hyprexpose
-local function overview(action)
-    return hl.dsp.exec_cmd("qs -c draqos ipc call panel " .. action .. " lienzo | grep -q true || pkill -SIGUSR1 hyprexpose")
+local function overview(toggle)
+    return function()
+        if #(hl.get_layers({ namespace = "draqos-bar" }) or {}) > 0 then M.overview(toggle)
+        else run(hl.dsp.exec_cmd("pkill -SIGUSR1 hyprexpose")) end
+    end
 end
 
 function M.setup(mainMod)
@@ -548,6 +695,9 @@ function M.setup(mainMod)
     hl.config({ misc = { new_float_force_onscreen = 0, float_force_onscreen = 0 } })
     stillRule = hl.window_rule({ name = "lienzo-quieto", match = { class = ".*" }, no_anim = true })
     stillRule:set_enabled(false)
+
+    -- Quickshell funde el viaje por su cuenta. Con order, queda bajo la barra y el dock
+    hl.layer_rule({ name = "lienzo", match = { namespace = "^draqos-lienzo$" }, no_anim = true, order = 1 })
 
     hl.on("window.open", onOpen)
     hl.on("window.active", onActive)
@@ -592,11 +742,11 @@ function M.setup(mainMod)
     hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 
     -- Alejarse para ver todo
-    hl.bind(mainMod .. " + Tab", overview("toggle"))
-    hl.bind(mainMod .. " + mouse_down", overview("open"))
+    hl.bind(mainMod .. " + Tab", overview(true))
+    hl.bind(mainMod .. " + mouse_down", overview(false))
     hl.bind("mouse_down", function()
         if not overEmpty() then return { pass_event = true } end
-        run(overview("open"))
+        overview(false)()
     end)
 
     -- Teclado
@@ -604,7 +754,9 @@ function M.setup(mainMod)
         hl.bind(mainMod .. " + " .. key, function() M.focus(d[1], d[2]) end)
         hl.bind(mainMod .. " + SHIFT + " .. key, function() M.nudge(d[1], d[2]) end, { repeating = true })
     end
-    hl.bind("ALT + Tab", M.cycle)
+    hl.bind("ALT + Tab", function() M.cycle(1) end)
+    hl.bind("ALT + SHIFT + Tab", function() M.cycle(-1) end)
+    hl.bind(mainMod .. " + F", M.maximize)
     hl.bind(mainMod .. " + V", hl.dsp.window.pin())     -- fija a la pantalla: no se mueve con la vista
     hl.bind(mainMod .. " + Z", M.tidy)
 end

@@ -86,12 +86,12 @@ Singleton {
         const current = list.findIndex(t => t.activated);
         focus(current >= 0 ? list[(current + 1) % list.length] : list.includes(recent[key]) ? recent[key] : list[0]);
     }
-    // En el lienzo, la elegida ademas se maximiza (hypr/.config/hypr/lienzo.lua)
+    // En el lienzo la vista viaja hasta la elegida (hypr/.config/hypr/lienzo.lua)
     function focus(toplevel) {
-        toplevel.activate();
-        pick.restart();
+        const address = Hyprland.usingLua ? Hyprland.toplevels.values.find(h => h.wayland === toplevel)?.address : "";
+        if (address) Hyprland.dispatch("function() require(\"lienzo\").choose(\"" + address.replace(/^(0x)?/, "0x") + "\") end");
+        else toplevel.activate();
     }
-    Timer { id: pick; interval: 40; onTriggered: if (Hyprland.usingLua) Hyprland.dispatch("function() require(\"lienzo\").pick() end") }
     function closeAll(key) { for (const t of (windows[key] ?? []).slice()) t.close(); }
 
     function isPinned(key) { return pinned.includes(key); }

@@ -433,7 +433,9 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle c
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c draqos ipc call panel toggle notifications || makoctl restore"))
 
 -- Maximizar la ventana y volver
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
+if not lienzo.active then
+    hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized" }))
+end
 
 -- Al final: sus atajos son los del lienzo
 lienzo.setup(mainMod)

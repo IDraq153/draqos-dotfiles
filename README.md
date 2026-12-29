@@ -113,12 +113,13 @@ Las ventanas quedan sueltas en un espacio sin bordes, uno por cada espacio de tr
 | Con el teclado | |
 | :--- | :--- |
 | Super + Tab | Alejarse para ver todo |
+| Alt + Tab, Alt + Shift + Tab | Viajar a la ventana siguiente o a la anterior |
 | Super + flechas | Ir a la ventana de ese lado |
 | Super + Shift + flechas | Mover la ventana |
 | Super + Z | Juntar las ventanas alrededor de la enfocada |
 | Super + V | Fijar la ventana a la pantalla: no se mueve con la vista |
 
-Elegir una ventana en el dock, con Alt + Tab o con la vista alejada lleva hasta ella y la maximiza; al alejarse, elegir otra o pulsar Super + F recupera su tamaño y su sitio. Un clic normal dentro de una ventana no la maximiza. Con la vista alejada: clic para ir, arrastrar para mover ventanas, rueda para acercarse, O para ordenar y Escape para volver.
+Elegir una ventana en el dock, con Alt + Tab o con la vista alejada viaja por el lienzo hasta ella, como una cámara, y la maximiza; al alejarse, elegir otra o pulsar Super + F recupera su tamaño y su sitio. Un clic normal dentro de una ventana no la maximiza. Con la vista alejada: clic para ir, arrastrar para mover ventanas, rueda para acercarse, O para ordenar y Escape para volver.
 
 En el mosaico (Super + G) vuelven las columnas de antes: Super + Tab es hyprexpose, Super + rueda y tres dedos cambian de espacio y Super + V suelta una ventana. El modo se recuerda en `~/.local/state/draqos/ventanas`.
 

@@ -57,7 +57,7 @@ Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), cl
 | `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
 | `sysinfo/` | Panel "Mi equipo" |
 | `wallpapers/` | Selector de fondos (Super + W) |
-| `lienzo/` | Las ventanas vistas de lejos (Super + Tab). Mover ventanas lo hace `hypr/.config/hypr/lienzo.lua`; ajustes al principio de ese archivo |
+| `lienzo/` | La cámara del lienzo: la vista alejada (Super + Tab) y el viaje entre ventanas (Alt + Tab, dock). Tapa las ventanas con sus miniaturas, mueve una sola vista (`camera.js`) y las de verdad se colocan debajo. Mover ventanas lo hace `hypr/.config/hypr/lienzo.lua`, que le habla con eventos `lienzo ...`; ajustes al principio de ese archivo |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
 | `launcher/` | El lanzador: `Launcher` (panel), `ResultRow`, `FileSearch` (fd), `LauncherData` (usos y listas), `search.js` (orden de resultados), `abrir.sh` y `emojis.json` |
 | `controlcenter/` | Centro de control: `Tile` (control rápido), páginas de Wi-Fi y Bluetooth, `Monitor` |
@@ -226,4 +226,4 @@ Falta verlo en la laptop: cerrar un desplegable al pulsar fuera (usa una funció
 
 Lanzador: probado del mismo modo, con teclado simulado y apps falsas: búsqueda en las cuatro categorías, abrir, copiar un emoji y rutas con espacios y símbolos. Falta en la laptop: el atajo real, abrir programas de verdad, la captura de una zona y la velocidad con tu carpeta personal.
 
-Lienzo: probado en un Hyprland 0.57.2 aparte, con mouse y teclado simulados: arrastrar el fondo y las ventanas, la vista alejada, el dock, Alt + Tab, diálogos, cerrar ventanas y el cambio a mosaico y de vuelta. Faltan los gestos del panel táctil y varias pantallas.
+Lienzo: probado en un Hyprland 0.57.2 aparte, con mouse y teclado simulados: arrastrar el fondo y las ventanas, la vista alejada, el dock, Alt + Tab, diálogos, cerrar ventanas, pulsaciones seguidas de Alt + Tab, ventanas lejanas y el cambio a mosaico y de vuelta. Faltan los gestos del panel táctil y varias pantallas.
