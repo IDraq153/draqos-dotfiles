@@ -38,6 +38,7 @@ También es inmediato y se recuerda. Si Quickshell falta o su configuración tie
 | `dock.opacidad` | Opacidad del fondo, de 0 a 1 |
 | `dock.fijadas` | Apps fijadas, por el nombre de su archivo `.desktop` |
 | `actualizaciones.cadaHoras` | Cada cuántas horas se buscan actualizaciones y noticias. `0`: solo con el botón Buscar |
+| `fondos.carpetas` | Dónde busca imágenes el selector de fondos, con sus subcarpetas |
 | `barra` | Módulos y orden. Cada nombre es un archivo de `bar/modules/` |
 
 ### Dock
@@ -55,6 +56,7 @@ Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), cl
 | `bar/` | La isla y sus módulos |
 | `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
 | `sysinfo/` | Panel "Mi equipo" |
+| `wallpapers/` | Selector de fondos (Super + W) |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
 | `launcher/` | El lanzador: `Launcher` (panel), `ResultRow`, `FileSearch` (fd), `LauncherData` (usos y listas), `search.js` (orden de resultados), `abrir.sh` y `emojis.json` |
 
@@ -150,6 +152,34 @@ Si existe `~/.local/state/draqos/colors.json`, manda sobre ella. Está fuera de 
     red yellow green blue pink
 
 Se recarga al cambiar el archivo, o con `qs -c draqos ipc call theme reload`.
+
+## Fondos y colores (Super + W)
+
+Necesita `matugen` (repositorio oficial) y enlazar su paquete:
+
+    sudo pacman -S --needed matugen
+    cd ~/draqos-dotfiles && stow -R quickshell && stow matugen
+
+Las imágenes van en `~/Imágenes/Fondos` o en `wallpapers/` de este repo. Valen JPG, PNG y WebP (la miniatura de WebP necesita `qt6-imageformats`). En el selector: flechas y Enter, `C` cambia entre los colores del fondo y la paleta DraqOS, `R` pone uno al azar.
+
+Todo lo hace `~/.local/bin/draqos-fondo`, que también sirve en una terminal del escritorio:
+
+    draqos-fondo poner ~/Imágenes/Fondos/lago.jpg
+    draqos-fondo colores no      # vuelve a la paleta DraqOS
+    draqos-fondo estado
+
+| Archivo de `~/.local/state/draqos/` | Lo lee |
+| :--- | :--- |
+| `fondo` (enlace a la imagen) | swaybg y hyprlock |
+| `colors.json` | Quickshell y los bordes de ventana de `hyprland.lua` |
+| `kitty.conf` | kitty, al final de `kitty.conf` |
+| `hyprlock.conf` | hyprlock |
+
+Las plantillas están en `matugen/.config/matugen/templates/`. matugen escribe en la subcarpeta `nuevo` y `draqos-fondo` solo pasa los archivos a su sitio si están completos.
+
+Cada programa conserva en este repo sus colores de siempre y los generados van encima. Si faltan, todo funciona con la paleta DraqOS, también la pantalla de bloqueo. Para empezar de cero: `rm -r ~/.local/state/draqos/{colors.json,kitty.conf,hyprlock.conf,fondo}`.
+
+Para volver a las ventanas de antes, en `hyprland.lua`: `border_size = 0`, `rounding = 12`, y `enabled = false` en `shadow` y `blur`. El desenfoque es lo que más gasta batería.
 
 ## Si algo falla
 

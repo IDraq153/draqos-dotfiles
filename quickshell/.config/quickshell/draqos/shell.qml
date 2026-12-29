@@ -12,6 +12,7 @@ import qs.dock
 import qs.session
 import qs.launcher
 import qs.sysinfo
+import qs.wallpapers
 
 ShellRoot {
     // Una barra por pantalla
@@ -30,6 +31,7 @@ ShellRoot {
     SessionPanel {}
     Launcher {}
     SysInfoPanel {}
+    WallpaperPanel {}
 
     // qs -c draqos ipc call panel toggle session
     IpcHandler {

@@ -20,6 +20,9 @@
   "actualizaciones": {
     "cadaHoras": 3
   },
+  "fondos": {
+    "carpetas": ["~/draqos-dotfiles/wallpapers", "~/Imágenes/Fondos", "~/Pictures/Wallpapers"]
+  },
   "barra": [
     "ControlCenter",
     "Search",
