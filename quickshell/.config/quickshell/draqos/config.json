@@ -6,6 +6,17 @@
     "activo": true,
     "ciudad": ""
   },
+  "dock": {
+    "activo": true,
+    "autoocultar": false,
+    "icono": 40,
+    "opacidad": 0.78,
+    "fijadas": [
+      "kitty",
+      "firefox",
+      "thunar"
+    ]
+  },
   "barra": [
     "ControlCenter",
     "Search",

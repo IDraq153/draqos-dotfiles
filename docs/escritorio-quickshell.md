@@ -32,7 +32,16 @@ También es inmediato y se recuerda. Si Quickshell falta o su configuración tie
 | `espacios` | Cuántos espacios de trabajo se ven siempre |
 | `clima.activo` | `false` quita el clima y no consulta internet |
 | `clima.ciudad` | Vacío: la ciudad de la zona horaria. El nombre se envía a open-meteo.com |
+| `dock.activo` | `false` quita el dock |
+| `dock.autoocultar` | `true` lo esconde hasta llevar el ratón al borde de abajo |
+| `dock.icono` | Tamaño de los iconos en píxeles |
+| `dock.opacidad` | Opacidad del fondo, de 0 a 1 |
+| `dock.fijadas` | Apps fijadas, por el nombre de su archivo `.desktop` |
 | `barra` | Módulos y orden. Cada nombre es un archivo de `bar/modules/` |
+
+### Dock
+
+Clic abre la app o la trae al frente (otro clic pasa a su siguiente ventana), clic central abre otra y clic derecho muestra sus ventanas, sus acciones, "Fijar al dock" y "Cerrar". Fijar o quitar se guarda en `config.json`.
 
 ## Carpetas
 
@@ -43,6 +52,7 @@ También es inmediato y se recuerda. Si Quickshell falta o su configuración tie
 | `components/` | Piezas compartidas: `Label`, `Icon`, `Card`, `Clickable`, `IconButton`, `BarButton`, `Slider`, `Meter`, `Tooltip`, `Popout`, `Panel` |
 | `services/` | Datos: `Config`, `Panels`, `SysInfo`, `Audio`, `Net`, `Battery`, `Brightness`, `Media`, `Weather`, `Updates`, `Notifs` |
 | `bar/` | La isla y sus módulos |
+| `dock/` | El dock: `Dock` (ventana), `DockItem`, `DockMenu`, `DockTip` y `DockApps` (datos) |
 | `session/` | Menú de apagado. Sirve de ejemplo de panel |
 
 ## Agregar un panel
